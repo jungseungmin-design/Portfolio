@@ -62,8 +62,8 @@ export default async function handler(req, res) {
       };
     }).filter(x => x.url);
 
-    // Notion 파일 주소는 1시간 뒤 만료된다 — 캐시는 그보다 짧게
-    res.setHeader('Cache-Control', all ? 'no-store' : 's-maxage=600, stale-while-revalidate=1800');
+    // Notion에서 바꾼 순서·Focus가 1분 안에 보이도록 캐시는 짧게
+    res.setHeader('Cache-Control', all ? 'no-store' : 's-maxage=30, stale-while-revalidate=60');
     res.status(200).json(photos);
   } catch (e) {
     console.error(e);

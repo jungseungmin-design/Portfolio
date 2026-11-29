@@ -163,7 +163,7 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 .hm-stage{position:fixed;inset:0;height:100vh;height:100dvh;background:#000;overflow:hidden;z-index:1}
 .hm-slide{position:absolute;inset:0;opacity:0;pointer-events:none}
 .hm-slide.on{opacity:1}
-.hm-stage.fade .hm-slide.on{transition:opacity .9s ease}
+.hm-stage.fade .hm-slide.on{transition:opacity .5s ease}
 .hm-slide img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
 
 .hm-arrow{
@@ -2126,7 +2126,7 @@ function runAboutReveal(){
    사진은 Notion의 Home Photos (Published, Order 순)
 ═══════════════════════════════════════════ */
 const HM_NAME='SEUNGMIN JUNG';
-const HM_TYPE_MS=95, HM_HOLD_MS=700, HM_REVEAL_MS=1400, HM_MOVE_MS=1100, HM_SLIDE_MS=6000;
+const HM_TYPE_MS=55, HM_HOLD_MS=250, HM_REVEAL_MS=650, HM_MOVE_MS=750, HM_SLIDE_MS=6000, HM_IMG_WAIT_MS=1200;
 const hmReduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hmPhotos=[], hmSlides=[], hmFills=[], hmCur=0, hmElapsed=0, hmLast=0;
 let hmReady=false, hmRefetched=false, hmLoading=null;
@@ -2208,7 +2208,7 @@ function hmLoad(){
     if(first.complete) return;
     await Promise.race([
       new Promise(r=>{first.addEventListener('load',r,{once:true});first.addEventListener('error',r,{once:true})}),
-      new Promise(r=>setTimeout(r,4000))
+      new Promise(r=>setTimeout(r,HM_IMG_WAIT_MS))
     ]);
   })();
   return hmLoading;
@@ -2305,13 +2305,13 @@ async function hmIntro(){
   const from=L.getBoundingClientRect(), to=navLogo.getBoundingClientRect();
   const k=to.width/from.width;
   const y=to.top+(to.height-from.height*k)/2;
-  L.style.transition=hmReduce?'none':'transform '+HM_MOVE_MS+'ms cubic-bezier(.65,0,.2,1), opacity .4s ease';
+  L.style.transition=hmReduce?'none':'transform '+HM_MOVE_MS+'ms cubic-bezier(.65,0,.2,1), opacity .3s ease';
   L.style.transform='translate('+to.left+'px,'+y+'px) scale('+k+')';
   await hmWait(HM_MOVE_MS);
 
   root.classList.remove('hm-intro');   // 메뉴가 들어오고, 큰 이름은 물러난다
   L.style.opacity='0';
-  await hmWait(450);
+  await hmWait(300);
   L.remove();
   stage.classList.remove('fade');
   hmMarkSeen();
