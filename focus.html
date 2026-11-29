@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Focus</title>
+<style>
+:root{--bg:#fff;--ink:#111;--mute:#7a7a7a;--line:#e6e6e6;--mark:#e5372b;--ok:#1f7a4d}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{min-height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:3px;cursor:pointer;white-space:nowrap}
+button.ghost{background:none;color:var(--ink);border-color:var(--line)}
+button.on{border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,.thumb:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.muted{color:var(--mute)}
+
+/* 비밀번호 */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.gate form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:420px}
+.gate h1{width:100%;font-size:16px;font-weight:700;margin-bottom:4px}
+.gate input{flex:1;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:3px;font-size:16px}
+.err{width:100%;color:var(--mark);font-size:13px;min-height:1.5em}
+
+/* 작업 화면 */
+.app{display:none;padding:16px}
+.app.show{display:block}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.thumb{flex:none;width:84px;border:0;background:none;padding:0;color:var(--ink);text-align:left;cursor:pointer;min-height:0}
+.thumb span.img{display:block;width:84px;height:84px;background:#eee center/cover;border-radius:2px;outline:2px solid transparent;outline-offset:2px}
+.thumb.sel span.img{outline-color:var(--ink)}
+.thumb small{display:block;font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb small i{font-style:normal;color:var(--mute)}
+.thumb.off span.img{opacity:.45}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+.src-wrap{position:relative;display:inline-block;max-width:100%;cursor:crosshair}
+.src{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;user-select:none;-webkit-user-drag:none}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--mark),inset 0 0 0 1.5px var(--mark);pointer-events:none}
+.pin::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:var(--mark);border-radius:50%}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:6px;white-space:nowrap}
+.status{font-size:12px;width:100%}
+.status.saved{color:var(--ok)}
+.status.dirty{color:var(--mark)}
+.name{font-size:13px;margin-bottom:6px}
+
+.pv{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.62fr);gap:10px;align-items:end}
+.pv .wide{grid-column:1/-1}
+.frame{position:relative;width:100%;background:#000;overflow:hidden;border-radius:2px}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame b{position:absolute;left:7%;top:6%;font-size:clamp(7px,1.1vw,10px);letter-spacing:.02em;white-space:nowrap;color:var(--fi,#fff)}
+figure{margin:0}
+figcaption{font-size:11px;color:var(--mute);margin-top:4px}
+.empty{padding:40px 0;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <h1>Home Photos · Focus</h1>
+    <input type="password" id="key" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+    <button type="submit">열기</button>
+    <p class="err" id="gateErr" aria-live="polite"></p>
+  </form>
+</div>
+
+<div class="app" id="app">
+  <div class="strip" id="strip" role="list"></div>
+  <div class="work" id="work">
+    <div><div class="src-wrap" id="srcWrap"></div></div>
+    <div>
+      <p class="name" id="name"></p>
+      <div class="bar">
+        <span class="val" id="val">50% 50%</span>
+        <button id="save" disabled>저장</button>
+        <button class="ghost" id="center">가운데로</button>
+        <button class="ghost" id="inkLight">흰 글자</button>
+        <button class="ghost" id="inkDark">검정 글자</button>
+        <span class="status muted" id="status" aria-live="polite"></span>
+      </div>
+      <div class="pv" id="pv"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const FRAMES=[
+  {cls:'wide',name:'넓은 모니터 21:9',r:21/9},
+  {cls:'',name:'데스크톱 16:10',r:16/10},
+  {cls:'',name:'태블릿 4:3',r:4/3},
+  {cls:'',name:'휴대폰 9:19.5',r:9/19.5}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY='', photos=[], cur=-1, fx=50, fy=50, ink='light', dirty=false, pending=-1;
+
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'x-focus-key':KEY,'content-type':'application/json',...(opts.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw Object.assign(new Error(j.error||'error'),{status:r.status});
+  return j;
+}
+
+async function open(k){
+  KEY=k;
+  $('gateErr').textContent='';
+  try{
+    photos=await api('/api/home-photos');
+    store('focusKey',KEY);
+    $('gate').style.display='none';
+    $('app').classList.add('show');
+    renderStrip();
+    if(photos.length) select(0);
+    else $('work').innerHTML='<p class="empty">Home Photos에 사진이 없습니다. Notion에서 Photo 칸에 사진을 올려주세요.</p>';
+  }catch(e){
+    store('focusKey',null);
+    $('gateErr').textContent=e.status===401?'비밀번호가 맞지 않습니다.':'불러오지 못했습니다. '+e.message;
+  }
+}
+
+function renderStrip(){
+  $('strip').innerHTML=photos.map((p,i)=>`
+    <button class="thumb${i===cur?' sel':''}${p.published?'':' off'}" data-i="${i}" role="listitem">
+      <span class="img" style="background-image:url('${esc(p.url)}')"></span>
+      <small>${p.order!=null?esc(p.order)+' · ':''}${esc(p.name||'이름 없음')}${p.published?'':' <i>미게시</i>'}</small>
+    </button>`).join('');
+  $('strip').querySelectorAll('.thumb').forEach(b=>b.addEventListener('click',()=>{
+    const i=+b.dataset.i;
+    if(dirty&&pending!==i){pending=i;status('저장하지 않은 변경이 있습니다. 한 번 더 누르면 저장하지 않고 넘어갑니다.','dirty');return}
+    pending=-1;dirty=false;$('save').disabled=true;
+    select(i);
+  }));
+}
+
+function select(i){
+  cur=i;const p=photos[i];
+  const m=/(\d+)%\s+(\d+)%/.exec(p.focus)||[0,50,50];
+  fx=+m[1];fy=+m[2];ink=p.ink;
+  $('name').textContent=p.name||'이름 없음';
+  $('srcWrap').innerHTML='<img class="src" alt=""><span class="pin"></span>';
+  const img=$('srcWrap').querySelector('img');img.src=p.url;img.alt=p.name||'';
+  img.addEventListener('click',e=>{
+    const r=img.getBoundingClientRect();
+    set((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,true);
+  });
+  $('pv').innerHTML=FRAMES.map(f=>`<div class="${f.cls}"><figure><div class="frame" style="aspect-ratio:${f.r}"><img alt="" src="${esc(p.url)}"><b>SEUNGMIN JUNG</b></div><figcaption>${f.name}</figcaption></figure></div>`).join('');
+  [...$('strip').children].forEach((b,k)=>b.classList.toggle('sel',k===i));
+  set(fx,fy,false);
+  status(p.focus==='50% 50%'?'아직 Focus가 비어 있거나 가운데입니다.':'저장된 값입니다.','');
+}
+
+function set(x,y,changed){
+  fx=Math.round(Math.max(0,Math.min(100,x)));fy=Math.round(Math.max(0,Math.min(100,y)));
+  const v=fx+'% '+fy+'%';
+  $('val').textContent=v;
+  const pin=$('srcWrap').querySelector('.pin');
+  if(pin){pin.style.left=fx+'%';pin.style.top=fy+'%'}
+  $('pv').querySelectorAll('.frame img').forEach(im=>im.style.objectPosition=v);
+  $('pv').style.setProperty('--fi',ink==='dark'?'#0b0b0b':'#fff');
+  $('inkLight').classList.toggle('on',ink==='light');$('inkDark').classList.toggle('on',ink==='dark');
+  if(changed){dirty=true;$('save').disabled=false;status('저장하지 않았습니다.','dirty')}
+}
+function status(t,c){const s=$('status');s.textContent=t;s.className='status '+(c||'muted')}
+
+$('save').addEventListener('click',async()=>{
+  const p=photos[cur];if(!p) return;
+  $('save').disabled=true;status('저장하는 중…','muted');
+  try{
+    const r=await api('/api/focus',{method:'POST',body:JSON.stringify({id:p.id,focus:fx+'% '+fy+'%',ink})});
+    p.focus=r.focus;p.ink=ink;dirty=false;
+    status('Notion에 저장했습니다.','saved');
+  }catch(e){
+    $('save').disabled=false;
+    status(e.status===401?'비밀번호가 바뀌었습니다. 새로고침 후 다시 입력하세요.':'저장하지 못했습니다. '+e.message,'dirty');
+  }
+});
+$('center').addEventListener('click',()=>set(50,50,true));
+$('inkLight').addEventListener('click',()=>{ink='light';set(fx,fy,true)});
+$('inkDark').addEventListener('click',()=>{ink='dark';set(fx,fy,true)});
+$('gateForm').addEventListener('submit',e=>{e.preventDefault();const k=$('key').value.trim();if(k) open(k)});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+const saved=read('focusKey');
+if(saved) open(saved);
+}
+</script>
+</body>
+</html>
