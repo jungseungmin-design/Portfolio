@@ -161,9 +161,18 @@ nav{transition:background .4s,backdrop-filter .4s,opacity .5s}
 html.hm-intro nav{opacity:0;pointer-events:none}
 
 .hm-stage{position:fixed;inset:0;height:100vh;height:100dvh;background:#000;overflow:hidden;z-index:1}
-.hm-slide{position:absolute;inset:0;opacity:0;pointer-events:none}
-.hm-slide.on{opacity:1}
+.hm-slide{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:0;--ink:#fff}
+.hm-slide.prev{opacity:1;z-index:1}
+.hm-slide.on{opacity:1;z-index:2;transition:opacity .8s ease}
 .hm-stage.fade .hm-slide.on{transition:opacity .5s ease}
+.hm-cap{
+  position:absolute;z-index:3;max-width:min(36ch,80vw);margin:0;color:var(--ink);
+  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:500;
+  font-size:.9375rem;line-height:1.45;letter-spacing:.01em;white-space:pre-line;
+}
+.hm-cap.bl{left:3rem;bottom:2.5rem}
+.hm-cap.br{right:3rem;bottom:2.5rem;text-align:right}
+.hm-cap.c{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .hm-slide img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
 
 .hm-arrow{
@@ -195,13 +204,16 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 #hm-intro-logo .ch.in{visibility:visible}
 
 @media(max-width:768px){
+  .hm-cap.bl{left:1.5rem;bottom:2rem}
+  .hm-cap.br{right:1.5rem;bottom:2rem}
+  .hm-cap{font-size:.875rem}
   .hm-prev{left:.25rem}
   .hm-next{right:.25rem}
   .hm-arrow{width:3rem;height:5rem}
   .hm-arrow svg{width:22px;height:22px}
 }
 @media(prefers-reduced-motion:reduce){
-  .hm-stage.fade .hm-slide.on{transition:none}
+  .hm-slide.on,.hm-stage.fade .hm-slide.on{transition:none}
 }
 
 /* ── PLACEHOLDERS ── */
@@ -2182,9 +2194,16 @@ function hmBuild(list){
     img.alt=p.name||'';
     img.decoding='async';
     img.style.objectPosition=p.focus||'50% 50%';
+    s.style.setProperty('--ink',p.ink==='dark'?'#0b0b0b':'#fff');
     img.addEventListener('error',hmRefresh);
     if(i<2) img.src=p.url; else img.dataset.src=p.url;   // 첫 장과 다음 장만 먼저
     s.appendChild(img);
+    if(p.text){
+      const cap=document.createElement('p');
+      cap.className='hm-cap '+(['bl','br','c'].includes(p.textPos)?p.textPos:'bl');
+      cap.textContent=p.text;
+      s.appendChild(cap);
+    }
     stage.appendChild(s);
     const seg=document.createElement('div');
     seg.className='hm-seg';
@@ -2216,9 +2235,17 @@ function hmLoad(){
 
 function hmShow(i){
   if(!hmSlides.length) return;
-  hmSlides[hmCur].classList.remove('on');
-  hmCur=(i+hmSlides.length)%hmSlides.length;
-  hmSlides[hmCur].classList.add('on');
+  const next=(i+hmSlides.length)%hmSlides.length;
+  if(next!==hmCur||!hmSlides[next].classList.contains('on')){
+    hmSlides.forEach(s=>s.classList.remove('prev'));
+    const old=hmSlides[hmCur];
+    if(next!==hmCur&&old.classList.contains('on')){old.classList.remove('on');old.classList.add('prev')}
+    hmCur=next;
+    const cur=hmSlides[hmCur];
+    cur.classList.add('on');
+    clearTimeout(hmShow._t);
+    hmShow._t=setTimeout(()=>hmSlides.forEach(s=>{if(s!==hmSlides[hmCur])s.classList.remove('prev')}),hmReduce?0:850);
+  }
   hmPreload(hmCur+1);hmPreload(hmCur-1);
   hmFills.forEach((f,k)=>f.style.width=k<hmCur?'100%':'0%');
   hmElapsed=0;
