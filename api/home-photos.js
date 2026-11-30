@@ -57,7 +57,7 @@ export default async function handler(req, res) {
         url,
         order: p.Order?.number ?? null,
         focus: (p.Focus?.rich_text || []).map(t => t.plain_text).join('').trim() || '50% 50%',
-        ink: ({ Dark: 'dark', Light: 'light' })[p.Ink?.select?.name] || 'auto',
+        ink: p.Ink?.select?.name === 'Dark' ? 'dark' : 'light',
         published: !!p.Published?.checkbox,
         text: (p.Text?.rich_text || []).map(t => t.plain_text).join('').trim(),
         textPos: ({ 'Bottom right': 'br', 'Center': 'c' })[p['Text position']?.select?.name] || 'bl',
