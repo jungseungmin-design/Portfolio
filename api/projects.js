@@ -37,10 +37,11 @@ export default async function handler(req, res) {
         title: p.Name?.title?.[0]?.plain_text || '',
         category: p.Category?.rich_text?.[0]?.plain_text || '',
         client: p.Client?.rich_text?.[0]?.plain_text || '',
-        thumbnail: p.Thumbnail?.url || null,
-        thumbnailMobile: p.Thumbnail_Mobile?.url || null,
+        // Notion에 직접 올린 파일이 있으면 그것을, 없으면 기존 URL 칸을 쓴다
+        thumbnail: fileUrl(p['Thumbnail file']) || p.Thumbnail?.url || null,
+        thumbnailMobile: fileUrl(p['Thumbnail mobile file']) || p.Thumbnail_Mobile?.url || null,
         videoThumb: p.Video_Thumb?.url || null,
-        cover: p.Cover?.url || null,
+        cover: fileUrl(p['Cover file']) || p.Cover?.url || null,
         ratio: p.Ratio?.rich_text?.[0]?.plain_text || null,
         bgColor: p.BgColor?.rich_text?.[0]?.plain_text || null,
         slogan: p.Slogan?.rich_text?.[0]?.plain_text || null,
@@ -134,6 +135,12 @@ function parseBlocks(raw) {
     i++;
   }
   return out;
+}
+
+function fileUrl(prop) {
+  const f = prop?.files?.[0];
+  if (!f) return null;
+  return f.type === 'external' ? f.external?.url || null : f.file?.url || null;
 }
 
 function richText(arr) {
