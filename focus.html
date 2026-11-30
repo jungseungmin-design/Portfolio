@@ -27,6 +27,11 @@ button:focus-visible,input:focus-visible,.thumb:focus-visible{outline:2px solid 
 /* 작업 화면 */
 .app{display:none;padding:16px}
 .app.show{display:block}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{background:none;color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{padding:30px 0;color:var(--mute)}
+.proj .ink-btn,.proj .frame b{display:none}
 .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .thumb{flex:none;width:84px;border:0;background:none;padding:0;color:var(--ink);text-align:left;cursor:pointer;min-height:0}
 .thumb span.img{display:block;width:84px;height:84px;background:#eee center/cover;border-radius:2px;outline:2px solid transparent;outline-offset:2px}
@@ -71,7 +76,12 @@ figcaption{font-size:11px;color:var(--mute);margin-top:4px}
 </div>
 
 <div class="app" id="app">
+  <div class="tabs" role="tablist">
+    <button id="tabHome" class="on" role="tab">홈 사진</button>
+    <button id="tabProj" role="tab">프로젝트 썸네일</button>
+  </div>
   <div class="strip" id="strip" role="list"></div>
+  <p class="msg" id="msg" hidden></p>
   <div class="work" id="work">
     <div><div class="src-wrap" id="srcWrap"></div></div>
     <div>
@@ -80,8 +90,8 @@ figcaption{font-size:11px;color:var(--mute);margin-top:4px}
         <span class="val" id="val">50% 50%</span>
         <button id="save" disabled>저장</button>
         <button class="ghost" id="center">가운데로</button>
-        <button class="ghost" id="inkLight">흰 글자</button>
-        <button class="ghost" id="inkDark">검정 글자</button>
+        <button class="ghost ink-btn" id="inkLight">흰 글자</button>
+        <button class="ghost ink-btn" id="inkDark">검정 글자</button>
         <span class="status muted" id="status" aria-live="polite"></span>
       </div>
       <div class="pv" id="pv"></div>
@@ -91,12 +101,18 @@ figcaption{font-size:11px;color:var(--mute);margin-top:4px}
 
 <script>
 {
-const FRAMES=[
+const FRAMES_HOME=[
   {cls:'wide',name:'넓은 모니터 21:9',r:21/9},
   {cls:'',name:'데스크톱 16:10',r:16/10},
   {cls:'',name:'태블릿 4:3',r:4/3},
   {cls:'',name:'휴대폰 9:19.5',r:9/19.5}
 ];
+const FRAMES_PROJ=[
+  {cls:'wide',name:'Work 목록 · 데스크톱과 태블릿 3:2',r:3/2},
+  {cls:'',name:'Work 목록 · 휴대폰 2열 1:1',r:1}
+];
+let mode='home';
+const FR=()=>mode==='home'?FRAMES_HOME:FRAMES_PROJ;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let KEY='', photos=[], cur=-1, fx=50, fy=50, ink='light', dirty=false, pending=-1;
@@ -115,17 +131,34 @@ async function open(k){
   KEY=k;
   $('gateErr').textContent='';
   try{
-    photos=await api('/api/home-photos');
+    await loadList();
     store('focusKey',KEY);
     $('gate').style.display='none';
     $('app').classList.add('show');
-    renderStrip();
-    if(photos.length) select(0);
-    else $('work').innerHTML='<p class="empty">Home Photos에 사진이 없습니다. Notion에서 Photo 칸에 사진을 올려주세요.</p>';
   }catch(e){
     store('focusKey',null);
     $('gateErr').textContent=e.status===401?'비밀번호가 맞지 않습니다.':'불러오지 못했습니다. '+e.message;
   }
+}
+
+async function loadList(){
+  photos=await api(mode==='home'?'/api/home-photos':'/api/project-thumbs');
+  cur=-1;dirty=false;pending=-1;$('save').disabled=true;
+  $('app').classList.toggle('proj',mode!=='home');
+  renderStrip();
+  const has=photos.length>0;
+  $('work').hidden=!has;$('msg').hidden=has;
+  $('msg').textContent=mode==='home'
+    ?'Home Photos에 사진이 없습니다. Notion에서 Photo 칸에 사진을 올려주세요.'
+    :'썸네일이 있는 프로젝트가 없습니다.';
+  if(has) select(0);
+}
+async function switchMode(m){
+  if(m===mode) return;
+  if(dirty&&pending!==-2){pending=-2;status('저장하지 않은 변경이 있습니다. 한 번 더 누르면 저장하지 않고 넘어갑니다.','dirty');return}
+  mode=m;
+  $('tabHome').classList.toggle('on',m==='home');$('tabProj').classList.toggle('on',m!=='home');
+  try{await loadList()}catch(e){status('불러오지 못했습니다. '+e.message,'dirty')}
 }
 
 function renderStrip(){
@@ -153,7 +186,7 @@ function select(i){
     const r=img.getBoundingClientRect();
     set((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,true);
   });
-  $('pv').innerHTML=FRAMES.map(f=>`<div class="${f.cls}"><figure><div class="frame" style="aspect-ratio:${f.r}"><img alt="" src="${esc(p.url)}"><b>SEUNGMIN JUNG</b></div><figcaption>${f.name}</figcaption></figure></div>`).join('');
+  $('pv').innerHTML=FR().map(f=>`<div class="${f.cls}"><figure><div class="frame" style="aspect-ratio:${f.r}"><img alt="" src="${esc(p.url)}"><b>SEUNGMIN JUNG</b></div><figcaption>${f.name}</figcaption></figure></div>`).join('');
   [...$('strip').children].forEach((b,k)=>b.classList.toggle('sel',k===i));
   set(fx,fy,false);
   status(p.focus==='50% 50%'?'아직 Focus가 비어 있거나 가운데입니다.':'저장된 값입니다.','');
@@ -176,7 +209,7 @@ $('save').addEventListener('click',async()=>{
   const p=photos[cur];if(!p) return;
   $('save').disabled=true;status('저장하는 중…','muted');
   try{
-    const r=await api('/api/focus',{method:'POST',body:JSON.stringify({id:p.id,focus:fx+'% '+fy+'%',ink})});
+    const r=await api('/api/focus',{method:'POST',body:JSON.stringify({id:p.id,focus:fx+'% '+fy+'%',ink,target:mode==='home'?'home':'project'})});
     p.focus=r.focus;p.ink=ink;dirty=false;
     status('Notion에 저장했습니다.','saved');
   }catch(e){
@@ -185,6 +218,8 @@ $('save').addEventListener('click',async()=>{
   }
 });
 $('center').addEventListener('click',()=>set(50,50,true));
+$('tabHome').addEventListener('click',()=>switchMode('home'));
+$('tabProj').addEventListener('click',()=>switchMode('proj'));
 $('inkLight').addEventListener('click',()=>{ink='light';set(fx,fy,true)});
 $('inkDark').addEventListener('click',()=>{ink='dark';set(fx,fy,true)});
 $('gateForm').addEventListener('submit',e=>{e.preventDefault();const k=$('key').value.trim();if(k) open(k)});

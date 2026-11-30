@@ -1,5 +1,5 @@
-// POST /api/focus  { id, focus: "51% 78%", ink?: "light"|"dark" }
-// x-focus-key 헤더 필요. Home Photos 데이터베이스의 행만 바꿀 수 있다.
+// POST /api/focus  { id, focus: "51% 78%", ink?: "light"|"dark", target?: "project" }
+// x-focus-key 헤더 필요. Home Photos 행의 Focus, 또는 프로젝트 행의 Thumbnail focus만 바꿀 수 있다.
 import { keyOk } from './home-photos.js';
 
 const DEFAULT_DB = '427771d3139681dbbc47eed60531d995';
@@ -16,14 +16,15 @@ export default async function handler(req, res) {
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
-  const { id, focus, ink } = body || {};
+  const { id, focus, ink, target } = body || {};
+  const isProject = target === 'project';
 
   const m = /^(\d{1,3})% (\d{1,3})%$/.exec(String(focus || ''));
   if (!id || !m || +m[1] > 100 || +m[2] > 100) {
     return res.status(400).json({ error: 'Need id and focus like "51% 78%"' });
   }
 
-  const DB = clean(process.env.NOTION_HOME_DB_ID || DEFAULT_DB);
+  const DB = clean(isProject ? process.env.NOTION_DATABASE_ID : (process.env.NOTION_HOME_DB_ID || DEFAULT_DB));
   const headers = {
     'Authorization': `Bearer ${process.env.NOTION_TOKEN}`,
     'Notion-Version': '2022-06-28',
@@ -35,11 +36,12 @@ export default async function handler(req, res) {
     const pr = await fetch(`https://api.notion.com/v1/pages/${encodeURIComponent(id)}`, { headers });
     const page = await pr.json();
     if (!pr.ok || clean(page.parent?.database_id) !== DB) {
-      return res.status(404).json({ error: 'Not a Home Photos row' });
+      return res.status(404).json({ error: isProject ? 'Not a project row' : 'Not a Home Photos row' });
     }
 
-    const properties = { Focus: { rich_text: [{ type: 'text', text: { content: `${+m[1]}% ${+m[2]}%` } }] } };
-    if (ink === 'light' || ink === 'dark') properties.Ink = { select: { name: ink === 'dark' ? 'Dark' : 'Light' } };
+    const value = { rich_text: [{ type: 'text', text: { content: `${+m[1]}% ${+m[2]}%` } }] };
+    const properties = isProject ? { 'Thumbnail focus': value } : { Focus: value };
+    if (!isProject && (ink === 'light' || ink === 'dark')) properties.Ink = { select: { name: ink === 'dark' ? 'Dark' : 'Light' } };
 
     const ur = await fetch(`https://api.notion.com/v1/pages/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers, body: JSON.stringify({ properties }),

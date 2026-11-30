@@ -41,6 +41,7 @@ export default async function handler(req, res) {
         thumbnail: fileUrl(p['Thumbnail file']) || p.Thumbnail?.url || null,
         thumbnailMobile: fileUrl(p['Thumbnail mobile file']) || p.Thumbnail_Mobile?.url || null,
         videoThumb: p.Video_Thumb?.url || null,
+        thumbFocus: (p['Thumbnail focus']?.rich_text || []).map(t => t.plain_text).join('').trim() || null,
         cover: fileUrl(p['Cover file']) || p.Cover?.url || null,
         ratio: p.Ratio?.rich_text?.[0]?.plain_text || null,
         bgColor: p.BgColor?.rich_text?.[0]?.plain_text || null,

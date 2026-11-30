@@ -1285,7 +1285,7 @@ function buildThinkingGrid(){
     const cover=p.thumbnail||p.cover||null;
     card.innerHTML=`
       <div class="think-card-img">
-        ${cover?`<img src="${cover}" alt="${p.title}" loading="lazy">`:''}
+        ${cover?`<img src="${cover}" alt="${p.title}" loading="lazy"${/^\d{1,3}% \d{1,3}%$/.test(p.thumbFocus||'')?` style="object-position:${p.thumbFocus}"`:''}>`:''}
       </div>
       <div class="think-card-body">
         <h3 class="think-card-title">${p.title}</h3>
@@ -1804,16 +1804,17 @@ function makeWorkCard(p,i){
 
   const thumb=p.thumbnail||p.thumb||null;
   const videoThumb=p.videoThumb||null;
+  const fpos=/^\d{1,3}% \d{1,3}%$/.test(p.thumbFocus||'')?` style="object-position:${p.thumbFocus}"`:'';
   const bg=p.bgClass||'tb1';
 
   let mediaHTML='';
   if(videoThumb){
     const isVideo=/\.(mp4|webm|mov)(\?|$)/i.test(videoThumb);
     mediaHTML=isVideo
-      ?`<video class="wc-video" autoplay muted loop playsinline src="${videoThumb}"></video>`
-      :`<img class="wc-img" src="${videoThumb}" alt="${p.title}">`;
+      ?`<video class="wc-video" autoplay muted loop playsinline src="${videoThumb}"${fpos}></video>`
+      :`<img class="wc-img" src="${videoThumb}" alt="${p.title}"${fpos}>`;
   } else if(thumb){
-    mediaHTML=`<img class="wc-img" src="${thumb}" alt="${p.title}" onerror="this.style.display='none'">`;
+    mediaHTML=`<img class="wc-img" src="${thumb}" alt="${p.title}"${fpos} onerror="this.style.display='none'">`;
   } else {
     mediaHTML=`<div class="wc-placeholder ${bg}"></div>`;
   }
