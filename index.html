@@ -166,7 +166,7 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 .hm-slide.on{opacity:1;z-index:2;transition:opacity .8s ease}
 .hm-stage.fade .hm-slide.on{transition:opacity .5s ease}
 .hm-cap{
-  position:absolute;z-index:3;max-width:min(36ch,80vw);margin:0;color:var(--ink);
+  position:absolute;z-index:3;max-width:min(36ch,80vw);margin:0;color:var(--ink);transition:color .3s;
   font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:500;
   font-size:1.5rem;line-height:1.25;letter-spacing:.01em;white-space:pre-line;
 }
@@ -182,8 +182,8 @@ html.hm-intro nav{opacity:0;pointer-events:none}
   opacity:0;pointer-events:none;transition:opacity .6s,color .3s;
 }
 .hm-arrow svg{width:28px;height:28px}
-.hm-prev{left:1.75rem}
-.hm-next{right:1.75rem}
+.hm-prev{left:1.75rem;color:var(--ink-prev,#fff)}
+.hm-next{right:1.75rem;color:var(--ink-next,#fff)}
 .hm-ready .hm-arrow{opacity:1;pointer-events:auto}
 .hm-arrow:focus-visible{outline:1px solid var(--hm-ink);outline-offset:-8px}
 
@@ -192,8 +192,12 @@ html.hm-intro nav{opacity:0;pointer-events:none}
   margin-bottom:env(safe-area-inset-bottom,0px);opacity:0;transition:opacity .6s;
 }
 .hm-ready .hm-bar{opacity:1}
-.hm-seg{flex:1;background:color-mix(in srgb,var(--hm-ink) 28%,transparent);overflow:hidden}
-.hm-seg i{display:block;height:100%;width:0;background:var(--hm-ink)}
+.hm-seg{flex:1;background:color-mix(in srgb,var(--ink-bar,#fff) 28%,transparent);overflow:hidden;transition:background .3s}
+.hm-seg i{display:block;height:100%;width:0;background:var(--ink-bar,#fff);transition:background .3s}
+html.home-on nav .nav-logo{color:var(--ink-logo,#fff);transition:color .3s}
+html.home-on nav .nav-links a{color:var(--ink-menu,#fff);transition:color .3s}
+html.home-on nav .nav-links a:hover{color:var(--gold)}
+html.home-on nav .nav-hamburger span{background:var(--ink-menu,#fff);transition:background .3s}
 
 #hm-intro-logo{
   position:fixed;left:0;top:0;z-index:150;
@@ -2148,16 +2152,75 @@ function hmActive(){const h=document.getElementById('pg-home');return !!(h&&h.cl
 function hmSeen(){try{return sessionStorage.getItem('hmIntroSeen')==='1'}catch(e){return false}}
 function hmMarkSeen(){try{sessionStorage.setItem('hmIntroSeen','1')}catch(e){}}
 
-/* 사진 위 글자색 — 로고, 메뉴, 화살표, 바 */
+/* 사진 위 글자색 — 로고, 메뉴, 화살표, 바, 텍스트가 놓인 자리의 밝기를 각각 읽어 흰색/검정을 고른다.
+   Notion의 Ink를 Light/Dark로 정해두면 그 사진은 그 색으로 고정된다 */
+const HM_WHITE='#fff', HM_BLACK='#0b0b0b';
+const hmPx={};
+const hmLin=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+function hmPixels(i){
+  if(hmPx[i]!==undefined) return hmPx[i];
+  const img=hmSlides[i]&&hmSlides[i].querySelector('img');
+  if(!img||!img.complete||!img.naturalWidth) return null;
+  try{
+    const W=160, H=Math.max(1,Math.round(W*img.naturalHeight/img.naturalWidth));
+    const c=document.createElement('canvas');c.width=W;c.height=H;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);
+    const d=x.getImageData(0,0,W,H).data, L=new Float32Array(W*H);
+    for(let k=0;k<W*H;k++) L[k]=.2126*hmLin(d[k*4])+.7152*hmLin(d[k*4+1])+.0722*hmLin(d[k*4+2]);
+    hmPx[i]={W,H,L};
+  }catch(e){hmPx[i]=false}                                 // 읽을 수 없는 사진은 Ink 값으로
+  return hmPx[i];
+}
+/* 화면 위 사각형이 사진의 어느 부분인지 계산해 평균 밝기를 낸다 (object-fit:cover + Focus) */
+function hmLum(i,r){
+  const px=hmPixels(i); if(!px||!r) return null;
+  const img=hmSlides[i].querySelector('img'), vw=window.innerWidth, vh=window.innerHeight;
+  const sc=Math.max(vw/img.naturalWidth,vh/img.naturalHeight), dw=img.naturalWidth*sc, dh=img.naturalHeight*sc;
+  const m=/(-?[\d.]+)%\s+(-?[\d.]+)%/.exec(hmPhotos[i].focus||'')||[0,50,50];
+  const ox=(vw-dw)*m[1]/100, oy=(vh-dh)*m[2]/100;
+  const cl=v=>Math.max(0,Math.min(1,v));
+  const x0=Math.floor(cl((r.left-ox)/dw)*px.W), x1=Math.ceil(cl((r.right-ox)/dw)*px.W);
+  const y0=Math.floor(cl((r.top-oy)/dh)*px.H), y1=Math.ceil(cl((r.bottom-oy)/dh)*px.H);
+  let sum=0,n=0;
+  for(let y=y0;y<Math.max(y1,y0+1)&&y<px.H;y++) for(let x=x0;x<Math.max(x1,x0+1)&&x<px.W;x++){sum+=px.L[y*px.W+x];n++}
+  return n?sum/n:null;
+}
+function hmRect(el,pad){
+  if(!el) return null;
+  const r=el.getBoundingClientRect(); if(!r.width||!r.height) return null;
+  return {left:r.left-pad,top:r.top-pad,right:r.right+pad,bottom:r.bottom+pad};
+}
+function hmPick(i,rect){
+  const p=hmPhotos[i];
+  if(p&&p.ink==='dark') return HM_BLACK;
+  if(p&&p.ink==='light') return HM_WHITE;
+  const L=hmLum(i,rect);
+  return L==null?HM_WHITE:(L<0.33?HM_WHITE:HM_BLACK);   // 흰 글자가 충분히 읽히는 밝기까지는 흰색
+}
 function hmSetInk(){
-  const dark=!!(hmPhotos[hmCur]&&hmPhotos[hmCur].ink==='dark');
-  document.getElementById('pg-home').style.setProperty('--hm-ink',dark?'#0b0b0b':'#fff');
+  const root=document.documentElement.style, i=hmCur;
+  if(hmPhotos[i]){
+    const links=document.querySelector('.nav-links');
+    const menu=(links&&links.offsetWidth)?links:document.querySelector('.nav-hamburger');
+    const vw=window.innerWidth, vh=window.innerHeight;
+    const set=(k,c)=>root.setProperty('--ink-'+k,c);
+    const logo=hmPick(i,hmRect(document.querySelector('.nav-logo'),8));
+    set('logo',logo);
+    set('menu',hmPick(i,hmRect(menu,8)));
+    set('prev',hmPick(i,hmRect(document.getElementById('hm-prev'),-12)));
+    set('next',hmPick(i,hmRect(document.getElementById('hm-next'),-12)));
+    set('bar',hmPick(i,{left:0,top:vh-14,right:vw,bottom:vh}));
+    const cap=hmSlides[i].querySelector('.hm-cap');
+    if(cap) hmSlides[i].style.setProperty('--ink',hmPick(i,hmRect(cap,10)));
+    document.getElementById('pg-home').style.setProperty('--hm-ink',logo);
+  }
   if(hmActive()){
     const nav=document.getElementById('nav');
     nav.classList.remove('scrolled');
-    nav.classList.toggle('nav-home-white',!dark);
+    nav.classList.add('nav-home-white');
   }
 }
+(function(){let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(hmActive())hmSetInk()},150)})})();
 
 function hmPreload(i){
   if(!hmSlides.length) return;
@@ -2195,7 +2258,12 @@ function hmBuild(list){
     img.decoding='async';
     img.style.objectPosition=p.focus||'50% 50%';
     s.style.setProperty('--ink',p.ink==='dark'?'#0b0b0b':'#fff');
-    img.addEventListener('error',hmRefresh);
+    img.crossOrigin='anonymous';                           // 밝기를 읽기 위해
+    img.addEventListener('error',()=>{
+      if(!img.dataset.nocors){img.dataset.nocors='1';img.removeAttribute('crossorigin');const u=img.src;img.src='';img.src=u;return}
+      hmRefresh();
+    });
+    img.addEventListener('load',()=>{delete hmPx[i];if(i===hmCur)hmSetInk()});
     if(i<2) img.src=p.url; else img.dataset.src=p.url;   // 첫 장과 다음 장만 먼저
     s.appendChild(img);
     if(p.text){
