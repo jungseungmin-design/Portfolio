@@ -170,6 +170,8 @@ html.hm-intro nav{opacity:0;pointer-events:none}
   font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:500;
   font-size:1.5rem;line-height:1.25;letter-spacing:.01em;white-space:pre-line;
 }
+.hm-cap.s{font-size:.9375rem;line-height:1.45}
+.hm-cap.l{font-size:2.5rem;line-height:1.1;letter-spacing:0}
 .hm-cap.bl{left:3rem;bottom:2.5rem}
 .hm-cap.br{right:3rem;bottom:2.5rem;text-align:right}
 .hm-cap.c{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
@@ -207,6 +209,8 @@ html.hm-intro nav{opacity:0;pointer-events:none}
   .hm-cap.bl{left:1.5rem;bottom:2rem}
   .hm-cap.br{right:1.5rem;bottom:2rem}
   .hm-cap{font-size:.9375rem;line-height:1.45}
+  .hm-cap.s{font-size:.8125rem;line-height:1.45}
+  .hm-cap.l{font-size:1.375rem;line-height:1.2}
   .hm-prev{left:.25rem}
   .hm-next{right:.25rem}
   .hm-arrow{width:3rem;height:5rem}
@@ -2200,7 +2204,7 @@ function hmBuild(list){
     s.appendChild(img);
     if(p.text){
       const cap=document.createElement('p');
-      cap.className='hm-cap '+(['bl','br','c'].includes(p.textPos)?p.textPos:'bl');
+      cap.className='hm-cap '+(['bl','br','c'].includes(p.textPos)?p.textPos:'bl')+' '+(['s','m','l'].includes(p.textSize)?p.textSize:'m');
       cap.textContent=p.text;
       s.appendChild(cap);
     }

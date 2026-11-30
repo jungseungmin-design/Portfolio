@@ -61,6 +61,7 @@ export default async function handler(req, res) {
         published: !!p.Published?.checkbox,
         text: (p.Text?.rich_text || []).map(t => t.plain_text).join('').trim(),
         textPos: ({ 'Bottom right': 'br', 'Center': 'c' })[p['Text position']?.select?.name] || 'bl',
+        textSize: ({ Small: 's', Large: 'l' })[p['Text size']?.select?.name] || 'm',
       };
     }).filter(x => x.url);
 
