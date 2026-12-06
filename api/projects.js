@@ -30,7 +30,7 @@ export default async function handler(req, res) {
         headers
       });
       const blocksData = await blocksRes.json();
-      const blocks = parseBlocks(blocksData.results || []);
+      const blocks = await parseBlocks(blocksData.results || []);
 
       return {
         id: page.id,
@@ -62,7 +62,7 @@ export default async function handler(req, res) {
   }
 }
 
-function parseBlocks(raw) {
+async function parseBlocks(raw) {
   const out = [];
   let i = 0;
   while (i < raw.length) {
@@ -125,7 +125,8 @@ function parseBlocks(raw) {
     }
     if (type === 'bookmark' || type === 'embed') {
       const url = b[type]?.url || '';
-      out.push({ type: 'video', url });
+      const caption = (b[type]?.caption || []).map(t => t.plain_text).join('').trim();
+      out.push(await classifyEmbed(url, caption));
       i++; continue;
     }
     if (type === 'divider') {
@@ -142,6 +143,36 @@ function fileUrl(prop) {
   const f = prop?.files?.[0];
   if (!f) return null;
   return f.type === 'external' ? f.external?.url || null : f.file?.url || null;
+}
+
+// Notion 임베드/북마크 링크를 종류별로 나눈다: Apple Music, Spotify, Strava, 그 외는 영상
+async function classifyEmbed(url, caption) {
+  let u;
+  try { u = new URL(url); } catch { return { type: 'video', url }; }
+  const host = u.hostname.replace(/^www\./, '');
+
+  if (host === 'music.apple.com' || host === 'embed.music.apple.com') {
+    const src = 'https://embed.music.apple.com' + u.pathname + u.search;
+    const single = u.searchParams.has('i') || /\/song\//.test(u.pathname);
+    return { type: 'music', provider: 'apple', src, height: single ? 175 : 450, caption };
+  }
+  if (host === 'open.spotify.com') {
+    const path = u.pathname.replace(/^\/embed/, '').replace(/^\/intl-[a-z]+/, '');
+    const single = /^\/(track|episode)\//.test(path);
+    return { type: 'music', provider: 'spotify', src: 'https://open.spotify.com/embed' + path, height: single ? 152 : 452, caption };
+  }
+  if (host === 'strava.app.link') {
+    try {
+      const r = await fetch(url, { method: 'HEAD', redirect: 'manual' });
+      const loc = r.headers.get('location');
+      if (loc) return classifyEmbed(loc, caption);
+    } catch {}
+  }
+  if (host === 'strava.com' || host === 'strava-embeds.com') {
+    const m = /\/(routes?|activit(?:y|ies))\/(\d+)/.exec(u.pathname);
+    if (m) return { type: 'strava', kind: m[1].startsWith('route') ? 'route' : 'activity', id: m[2], caption };
+  }
+  return { type: 'video', url };
 }
 
 function richText(arr) {

@@ -603,6 +603,15 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 .proj-img-caption-idx{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:#aaa;font-weight:500;flex-shrink:0;padding-top:.1rem}
 .proj-img-caption-txt{font-size:.82rem;line-height:1.65;color:#666;font-weight:400}
 
+/* embeds — 본문 글과 같은 단에 맞춘다 */
+.proj-embed{margin:2rem 0 3rem}
+.proj-embed iframe{display:block;width:100%;border:0;border-radius:10px;overflow:hidden;background:transparent}
+.proj-music iframe{max-width:660px}
+.proj-section-content .proj-embed{width:56%;margin-left:auto;margin-right:12vw}
+.proj-ov-inner .proj-embed{width:100%}
+.proj-strava .strava-embed-placeholder{min-height:120px}
+@media(max-width:768px){.proj-section-content .proj-embed{width:auto;margin:1.5rem 1.5rem 2rem}}
+
 /* video */
 .proj-video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:3rem 12vw}
 .proj-video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
@@ -1829,6 +1838,18 @@ function makeWorkCard(p,i){
   return card;
 }
 
+/* ══ EMBEDS (Apple Music · Spotify · Strava) ══ */
+const escText=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const escAttr=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Strava의 embed.js는 실행될 때 페이지의 자리표시자를 찾아 지도로 바꾼다. 프로젝트를 열 때마다 새로 실행한다 */
+function loadStravaEmbeds(){
+  if(!document.querySelector('.strava-embed-placeholder')) return;
+  const old=document.getElementById('strava-embed-js'); if(old) old.remove();
+  const sc=document.createElement('script');
+  sc.id='strava-embed-js'; sc.src='https://strava-embeds.com/embed.js'; sc.async=true;
+  document.body.appendChild(sc);
+}
+
 /* ══ PROJECT DETAIL ══ */
 let projScrollHandler=null;
 
@@ -1956,6 +1977,18 @@ function buildProject(idx){
         out.push(buildPaletteDiagram());
         i++; continue;
       }
+      if(bl.type==='music'&&/^https:\/\/(embed\.music\.apple\.com|open\.spotify\.com)\//.test(bl.src||'')){
+        const h=Math.max(120,Math.min(600,+bl.height||450));
+        const allow=bl.provider==='spotify'?'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture':'autoplay *; encrypted-media *;';
+        const sb=bl.provider==='apple'?' sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"':'';
+        out.push(`<figure class="proj-embed proj-music"><iframe src="${escAttr(bl.src)}" height="${h}" allow="${allow}"${sb} loading="lazy" title="${bl.provider==='spotify'?'Spotify':'Apple Music'} player"></iframe>${bl.caption?`<figcaption class="proj-img-subcap">${escText(bl.caption)}</figcaption>`:''}</figure>`);
+        i++; continue;
+      }
+      if(bl.type==='strava'&&/^\d+$/.test(bl.id||'')){
+        const kind=bl.kind==='route'?'route':'activity';
+        out.push(`<figure class="proj-embed proj-strava"><div class="strava-embed-placeholder" data-embed-type="${kind}" data-embed-id="${bl.id}" data-style="standard" data-from-embed="false"></div>${bl.caption?`<figcaption class="proj-img-subcap">${escText(bl.caption)}</figcaption>`:''}</figure>`);
+        i++; continue;
+      }
       if(bl.type==='video'){
         const url=bl.url;
         const yt=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&?/]+)/);
@@ -2022,6 +2055,7 @@ function buildProject(idx){
   setTimeout(initCakeDiagram, 0);
   setTimeout(initLisaDiagram, 0);
   setTimeout(initIcebergDiagram, 0);
+  setTimeout(loadStravaEmbeds, 0);
 
   // back btn color — 히어로 이미지 있으면 흰색, 없으면 어두운 색으로 시작
   if(projScrollHandler) window.removeEventListener('scroll',projScrollHandler);
