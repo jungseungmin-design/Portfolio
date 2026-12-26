@@ -986,6 +986,43 @@ html.hm-intro nav{opacity:0;pointer-events:none}
   .rd-links{width:100%;padding-left:calc(44px + .9rem)}
 }
 
+/* ── CAKE floor plans ([diagram:plans]) ── */
+.fs{--h:'Helvetica Neue',Helvetica,Arial,sans-serif;font-family:var(--h);padding:4rem 5vw;max-width:1200px;margin:0 auto;color:var(--black)}
+.fs-head{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;padding-bottom:.75rem;border-bottom:1px solid var(--black)}
+.fs-head h3{margin:0;font-family:var(--h);font-weight:700;font-size:1.25rem;line-height:1;letter-spacing:-.02em}
+.fs-head p{margin:0;font-size:.78rem;color:var(--muted);text-align:right}
+.fs-row{display:grid;grid-template-columns:1fr 1fr;column-gap:4vw;row-gap:4rem;align-items:stretch;margin-top:2.5rem}
+.fs-item{margin:0;cursor:zoom-in;display:flex;flex-direction:column}
+.fs-item img{display:block;width:var(--w,100%);height:auto;margin-bottom:1rem;transition:opacity .2s}
+.fs-item:hover img{opacity:.72}
+.fs-item:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.fs-cap{display:flex;gap:.6rem;align-items:baseline;margin-top:auto;padding-top:.75rem;border-top:1px solid var(--black)}
+.fs-cap b{font-weight:700;font-size:1.15rem;letter-spacing:-.03em}
+.fs-cap span{font-size:.78rem;color:var(--muted)}
+.fs-foot{display:flex;justify-content:flex-end;margin-top:2rem;font-size:.72rem;color:var(--muted)}
+.fs-scale{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.fs-scale .bar{display:flex;height:5px;border:1px solid var(--black)}
+.fs-scale .bar i{display:block;height:100%}
+.fs-scale .bar i:nth-child(odd){background:var(--black)}
+.fs-lb{position:fixed;inset:0;background:var(--cream);z-index:9000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+.fs-lb.on{opacity:1;pointer-events:auto}
+.fs-lb img{max-width:min(92vw,1100px);max-height:86vh;width:auto;height:auto;display:block}
+.fs-lb-top{position:absolute;left:5vw;right:5vw;top:1.5rem;display:flex;justify-content:space-between;align-items:baseline}
+.fs-lb-top b{font-weight:700;font-size:1.4rem;letter-spacing:-.03em}
+.fs-lb-top span{font-size:.85rem;color:var(--muted);margin-left:.6rem}
+.fs-lb button{background:none;border:0;font:inherit;font-size:.85rem;cursor:pointer;color:var(--black);padding:.25rem}
+.fs-lb button:hover{color:var(--gold)}
+.fs-lb .nav{position:absolute;top:50%;transform:translateY(-50%);font-size:1.6rem;padding:1rem}
+.fs-lb .prev{left:2vw}.fs-lb .next{right:2vw}
+[data-cake-diag] .diag-title{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;font-size:1.25rem;line-height:1;letter-spacing:-.02em}
+@media(max-width:768px){
+  .fs{padding:3rem 1.5rem}
+  .fs-head{flex-direction:column;gap:.35rem}.fs-head p{text-align:left}
+  .fs-row{grid-template-columns:1fr;row-gap:3rem}
+  .fs-item img{margin-top:0!important}
+  .fs-lb .nav{top:auto;bottom:1rem;transform:none}
+}
+
 /* ── CAKE diagram ── */
 .pb-diagram{padding:4rem 5vw;max-width:1200px;margin:0 auto}
 .pb-diagram .diag-eyebrow{font-family:var(--sans);font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:.75rem}
@@ -1619,6 +1656,45 @@ function initRideDiagram(){
   var rz;window.addEventListener('resize',function(){if(!wrap.isConnected)return;clearTimeout(rz);rz=setTimeout(draw,120);});
 }
 
+/* ══ CAKE FLOOR PLANS ([diagram:plans]) ══ */
+var CAKE_PLANS=[["B1", "Lower Showroom & Service", 99.99, 0.617], ["1F", "Street Showroom", 100.0, 0.0], ["2F", "Showroom & Persona Room", 76.83, 0.0], ["3F", "Café & Terrace", 76.98, 0.09]];
+function buildPlansDiagram(){
+  var items=CAKE_PLANS.map(function(c){
+    return '<figure class="fs-item" tabindex="0" role="button" data-k="'+c[0]+'" data-name="'+c[1]+'" aria-label="Open '+c[0]+' floor plan">'
+      +'<img src="/img/cake/sheet-'+c[0]+'.webp" alt="'+c[0]+' floor plan — '+c[1]+'" style="--w:'+c[2]+'%;margin-top:'+c[3]+'%" loading="lazy">'
+      +'<figcaption class="fs-cap"><b>'+c[0]+'</b><span>'+c[1]+'</span></figcaption></figure>';
+  }).join('');
+  return '<div class="fs" data-plans-diag="1">'
+    +'<div class="fs-head"><h3>Floor Plans</h3><p>Four levels, drawn to the same scale. Select a plan to view it in full.</p></div>'
+    +'<div class="fs-row">'+items+'</div>'
+    +'<div class="fs-foot"><div class="fs-scale"><div class="bar"></div><span>0&nbsp;&nbsp;&nbsp;&nbsp;5 m</span></div></div>'
+    +'</div>';
+}
+function initPlansDiagram(){
+  var sec=document.querySelector('[data-plans-diag="1"]');if(!sec)return;
+  var items=[].slice.call(sec.querySelectorAll('.fs-item')),cur=0;
+  var lb=document.querySelector('.fs-lb');
+  if(!lb){
+    lb=document.createElement('div');lb.className='fs-lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Floor plan');
+    lb.innerHTML='<div class="fs-lb-top"><div><b></b><span></span></div><button type="button" class="close">Close</button></div><button type="button" class="nav prev" aria-label="Previous floor">←</button><img alt=""><button type="button" class="nav next" aria-label="Next floor">→</button>';
+    document.body.appendChild(lb);
+  }
+  var B1W=21084;
+  function sizeScale(){if(!sec.isConnected)return;var px=items[0].clientWidth*5000/B1W,b=sec.querySelector('.fs-scale .bar');
+    b.innerHTML='<i style="width:'+px/5+'px"></i><i style="width:'+px/5+'px"></i><i style="width:'+px*3/5+'px"></i>';}
+  function open(i){cur=(i+items.length)%items.length;var it=items[cur],im=lb.querySelector('img');im.src=it.querySelector('img').src;im.alt=it.querySelector('img').alt;
+    lb.querySelector('b').textContent=it.dataset.k;lb.querySelector('.fs-lb-top span').textContent=it.dataset.name;lb.classList.add('on');document.body.style.overflow='hidden';lb.querySelector('.close').focus();}
+  function close(){lb.classList.remove('on');document.body.style.overflow='';if(items[cur])items[cur].focus();}
+  items.forEach(function(it,i){it.addEventListener('click',function(){open(i)});it.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})});
+  lb.querySelector('.close').onclick=close;
+  lb.querySelector('.prev').onclick=function(){open(cur-1)};lb.querySelector('.next').onclick=function(){open(cur+1)};
+  lb.onclick=function(e){if(e.target===lb)close()};
+  if(window.__fsKey)document.removeEventListener('keydown',window.__fsKey);
+  window.__fsKey=function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')open(cur-1);if(e.key==='ArrowRight')open(cur+1)};
+  document.addEventListener('keydown',window.__fsKey);
+  sizeScale();addEventListener('resize',sizeScale);
+}
+
 function initCakeDiagram(){
   var wrap=document.querySelector('[data-cake-diag="1"]');
   if(!wrap)return;
@@ -2208,6 +2284,10 @@ function buildProject(idx){
         out.push(buildRideDiagram());
         i++; continue;
       }
+      if(bl.type==='diagram'&&bl.name==='plans'){
+        out.push(buildPlansDiagram());
+        i++; continue;
+      }
       if(bl.type==='diagram'&&bl.name==='lisa'){
         out.push(buildLisaDiagram());
         i++; continue;
@@ -2296,6 +2376,7 @@ function buildProject(idx){
 
   // diagram init — innerHTML does not execute inline scripts, so call separately
   setTimeout(initCakeDiagram, 0);
+  setTimeout(initPlansDiagram, 0);
   setTimeout(initRideDiagram, 0);
   setTimeout(initLisaDiagram, 0);
   setTimeout(initIcebergDiagram, 0);

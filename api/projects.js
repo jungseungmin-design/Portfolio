@@ -79,6 +79,10 @@ async function parseBlocks(raw) {
         out.push({ type: 'diagram', name: 'ride' });
         i++; continue;
       }
+      if (text.trim() === '[diagram:plans]') {
+        out.push({ type: 'diagram', name: 'plans' });
+        i++; continue;
+      }
       if (text.trim() === '[diagram:lisa]') {
         out.push({ type: 'diagram', name: 'lisa' });
         i++; continue;
