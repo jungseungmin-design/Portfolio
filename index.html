@@ -928,6 +928,65 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 /* divider */
 .pb-divider{height:4rem}
 
+/* ── RIDE score (Rapha x TRVR) ── */
+.pb-ride{padding:4rem 5vw;max-width:1200px;margin:0 auto}
+.pb-ride .diag-eyebrow{font-family:var(--sans);font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:.75rem}
+.pb-ride .diag-title{font-family:var(--serif);font-size:clamp(1.5rem,2.5vw,2rem);font-weight:400;color:var(--black);margin:0 0 .5rem}
+.pb-ride .diag-sub{font-family:var(--sans);font-size:.85rem;color:var(--muted);margin:0 0 2rem}
+.rd-head{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-top:1px solid var(--surface);border-bottom:1px solid var(--surface);margin-bottom:1.5rem}
+.rd-cover{width:56px;height:56px;flex-shrink:0;display:block;object-fit:cover;background:var(--surface)}
+.rd-head-txt{flex:1;min-width:0}
+.rd-head-name{font-family:var(--sans);font-size:.85rem;font-weight:500;color:var(--black)}
+.rd-head-meta{font-family:var(--sans);font-size:.7rem;color:var(--muted);margin-top:.2rem}
+.rd-links{display:flex;gap:1.25rem;flex-shrink:0}
+.rd-links a{font-family:var(--sans);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--black);text-decoration:none;border-bottom:1px solid var(--surface);padding-bottom:2px;transition:color .2s,border-color .2s}
+.rd-links a:hover{color:var(--gold);border-color:var(--gold)}
+.rd-profile{position:relative;width:100%;margin-bottom:2rem}
+.rd-profile svg{display:block;width:100%;overflow:visible}
+.rd-area{fill:var(--surface);opacity:.6}
+.rd-line{fill:none;stroke:var(--black);stroke-width:1.25;stroke-linejoin:round}
+.rd-div{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.6}
+.rd-phase{font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;fill:var(--muted)}
+.rd-mark{font-family:var(--sans);font-size:11px;fill:var(--black)}
+.rd-toplab{transition:opacity .15s}
+.rd-mark.sub{fill:var(--muted);font-size:10px}
+.rd-tick{stroke:var(--black);stroke-width:1}
+.rd-base{stroke:var(--surface);stroke-width:1}
+.rd-dot{fill:var(--cream);stroke:var(--black);stroke-width:1;cursor:pointer;transition:r .15s}
+.rd-dot.on{fill:var(--gold);stroke:var(--gold)}
+.rd-dot.playing{fill:var(--gold);stroke:var(--gold)}
+.rd-cursor{fill:var(--gold);pointer-events:none}
+.rd-tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .15s;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.rd-tip.show{opacity:1}
+.rd-tip img{width:56px;height:56px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.rd-tip span{font-family:var(--sans);font-size:.65rem;color:var(--black);background:var(--cream);padding:1px 6px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.rd-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.rd-col-head{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--sans);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:.25rem 0 .75rem;border-bottom:1px solid var(--surface);margin-bottom:.25rem}
+.rd-col-head b{font-weight:500;color:var(--black)}
+.rd-row{position:relative;display:grid;grid-template-columns:40px 1fr auto;gap:.75rem;align-items:center;width:100%;padding:.5rem 0;background:none;border:0;border-bottom:1px solid var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.rd-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rd-art{position:relative;width:40px;height:40px;background:var(--surface)}
+.rd-art img{width:40px;height:40px;display:block;object-fit:cover}
+.rd-art i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,14,13,.35);opacity:0;transition:opacity .15s}
+.rd-art i:before{content:'';border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:2px}
+.rd-row.playing .rd-art i{opacity:1}
+.rd-row.playing .rd-art i:before{border:0;width:10px;height:10px;margin:0;background:linear-gradient(90deg,#fff 0 3px,transparent 3px 7px,#fff 7px 10px)}
+.rd-row:hover .rd-art i,.rd-row.on .rd-art i{opacity:1}
+.rd-txt{min-width:0}
+.rd-t{font-family:var(--sans);font-size:.78rem;font-weight:500;color:var(--black);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.rd-a{font-family:var(--sans);font-size:.66rem;color:var(--muted);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-d{font-family:var(--sans);font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rd-row.on .rd-t,.rd-row.playing .rd-t{color:var(--gold)}
+.rd-prog{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--gold)}
+.rd-note{font-family:var(--sans);font-size:.62rem;letter-spacing:.06em;color:var(--muted);margin-top:1.5rem;opacity:.75}
+@media(max-width:768px){
+  .pb-ride{padding:3rem 1.5rem}
+  .rd-head{flex-wrap:wrap}
+  .rd-links{width:100%;padding-left:calc(56px + 1rem)}
+  .rd-cols{grid-template-columns:1fr;gap:2rem}
+  .rd-tip img{width:44px;height:44px}
+}
+
 /* ── CAKE diagram ── */
 .pb-diagram{padding:4rem 5vw;max-width:1200px;margin:0 auto}
 .pb-diagram .diag-eyebrow{font-family:var(--sans);font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:.75rem}
@@ -1378,6 +1437,188 @@ function buildCakeDiagram(){
     +'<p class="pb-diag-hint">Hover any node to trace its connections</p></div>'
     +'<div class="pb-diag-mobile">'+mobileHTML+'</div>'
     +'</div>';
+}
+
+/* ══ RIDE SCORE — Rapha x TRVR ([diagram:ride]) ══ */
+var RIDE={
+  playlist:'https://music.apple.com/kr/playlist/rapha-trvr-namsan/pl.u-JPAZzeVsD42ZK44',
+  strava:'',
+  cover:'https://is1-ssl.mzstatic.com/image/thumb/SG-MQ-US-032-Image000001/v4/53/c1/d2/53c1d227-19a5-f4a1-1246-896736ad242d/image/200x200bb.jpg',
+  dist:10.37, gain:240, top:227,
+  elev:[24,24,24,24,24,24,24,23,22,18,15,11,9,7,6,6,8,10,13,16,19,21,23,23,24,25,25,25,27,30,33,36,39,40,43,46,49,51,56,59,62,66,70,71,72,80,85,91,97,105,107,110,112,114,119,124,128,133,141,145,148,154,160,164,168,172,177,181,189,198,206,211,216,219,221,223,225,227,227,227,227,218,208,197,187,176,169,163,156,146,136,132,127,123,123,123,122,122,122,122,122,124,125,126,128,129,123,116,110,104,97,94,90,84,78,71,69,67,71,72,74],
+  marks:[{d:0,n:'Rapha Clubhouse',a:'start'},{d:1.26,n:'Hannam Bridge',minor:1},{d:4.26,n:'National Theater'},{d:6.66,n:'Namsan',top:1},{d:10.37,n:'TRVR Cafe',a:'end'}],
+  phases:[{from:0,to:4.26,n:'Rollout'},{from:4.26,to:6.66,n:'Climb'},{from:6.66,to:10.37,n:'Descent'}],
+  art:'https://is1-ssl.mzstatic.com/image/thumb/',
+  tracks:[
+    [523223742,'Beijo (Interlude)','Earth, Wind & Fire',81,'Features115/v4/48/e7/e5/48e7e5be-c322-26ed-1b77-feb2f56eb06b/dj.hzoxakii.jpg'],
+    [276963928,"Mornin'",'Al Jarreau',258,'Music125/v4/a0/52/85/a05285ce-1573-91b6-bef6-353ce3d349f9/mzi.hhfrqile.jpg'],
+    [963282311,'Stay Awhile','She & Him',157,'Music124/v4/3a/b4/62/3ab46218-be3b-7d56-bf5c-3d9b33ccc162/886445068948.jpg'],
+    [1442259374,'More Than A Woman','Bee Gees',196,'Music113/v4/45/db/1d/45db1dac-fe00-3681-b216-266deea6e4cc/17UM1IM26789.rgb.jpg'],
+    [40457861,'Young Hearts Run Free','Candi Staton',248,'Music115/v4/85/af/a1/85afa1ed-84dc-203e-369a-bdbc41ffb039/s06.pebhqmpo.jpg'],
+    [1739663120,'Cosmic Love','Mayer Hawthorne',194,'Music221/v4/be/07/13/be07133e-56e9-1a1b-fb59-8176db94a441/4050538189681_ManAboutTownAlbumCover.jpg'],
+    [1440746675,"She's a Rainbow",'The Rolling Stones',253,'Music123/v4/7f/55/1e/7f551e5e-15ae-1b57-54f6-7c59c232a2fd/13ABKIM00071.rgb.jpg'],
+    [272802272,'Fancy Dancer','Lenny White & Twennynine',220,'Music/09/26/01/mzi.ymgtwolz.jpg'],
+    [321976298,"Breakin' Away",'Al Jarreau',254,'Music/96/c8/b7/mzi.jbeqnlza.jpg'],
+    [1110000301,"Never Gonna Stop Lovin' You",'Byrne & Barnes',217,'Music30/v4/af/a1/55/afa15517-6f4c-f8d7-dd74-4ceaf84ca4b5/3760179353617_cover.jpg'],
+    [272802273,'Love and Be Loved','Lenny White & Twennynine',219,'Music/09/26/01/mzi.ymgtwolz.jpg'],
+    [1443495046,'Angels With Dirty Faces','Peter Allen',228,'Music124/v4/5b/11/62/5b116217-124c-c70d-17cb-04c9675aae9c/00602547397102.rgb.jpg'],
+    [963282312,"This Girl's In Love With You",'She & Him',198,'Music124/v4/3a/b4/62/3ab46218-be3b-7d56-bf5c-3d9b33ccc162/886445068948.jpg'],
+    [278866130,'I Thought It Was You','Herbie Hancock',539,'Music3/v4/e7/41/4c/e7414ccb-3aae-322d-01a3-b58df43daea6/dj.cpycospf.jpg'],
+    [4393389,"Livin' for You",'Chris Christian',235,'Music/y2003/m12/d19/h15/s05.lpegyllk.jpg'],
+    [6827572165,"Moody's Mood For Love",'Quincy Jones, James Moody & more',258,'Music221/v4/2d/41/1c/2d411cc1-0799-44f0-062d-4a8c8fa80c90/00602498837917_Cover.jpg'],
+    [811916948,"Let's Reach Out",'Jaymes Felix',241,'Music4/v4/c4/e6/05/c4e6052b-52f4-bd06-1239-0bbccad2cf5b/888174540719.jpg']
+  ]
+};
+function rideTracks(){
+  var tot=RIDE.tracks.reduce(function(s,t){return s+t[3];},0),acc=0;
+  return RIDE.tracks.map(function(t,i){
+    var a=acc;acc+=t[3];
+    var d0=a/tot*RIDE.dist,d1=acc/tot*RIDE.dist,dm=(d0+d1)/2;
+    var ph=0;RIDE.phases.forEach(function(p,k){if(dm>=p.from)ph=k;});
+    return {i:i,id:t[0],t:t[1],a:t[2],s:t[3],art:function(px){return RIDE.art+t[4]+'/'+px+'x'+px+'bb.jpg';},d0:d0,d1:d1,dm:dm,ph:ph};
+  });
+}
+function rideFmt(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function buildRideDiagram(){
+  var tr=rideTracks(),tot=RIDE.tracks.reduce(function(s,t){return s+t[3];},0);
+  var cols=RIDE.phases.map(function(p,k){
+    var rows=tr.filter(function(t){return t.ph===k;}).map(function(t){
+      return '<button type="button" class="rd-row" data-ti="'+t.i+'" aria-label="'+escAttr(t.t+' — '+t.a+', preview')+'">'
+        +'<span class="rd-art"><img src="'+t.art(80)+'" alt="" loading="lazy"><i></i></span>'
+        +'<span class="rd-txt"><span class="rd-t" style="display:block">'+escText(t.t)+'</span><span class="rd-a" style="display:block">'+escText(t.a)+'</span></span>'
+        +'<span class="rd-d">'+rideFmt(t.s)+'</span><span class="rd-prog"></span></button>';
+    }).join('');
+    return '<div class="rd-col"><div class="rd-col-head"><span><b>'+('0'+(k+1))+'</b>&nbsp;&nbsp;'+p.n+'</span><span>'+p.from.toFixed(1)+'–'+p.to.toFixed(1)+' km</span></div>'+rows+'</div>';
+  }).join('');
+  var links='<a href="'+RIDE.playlist+'" target="_blank" rel="noopener">Apple Music ↗</a>'+(RIDE.strava?'<a href="'+RIDE.strava+'" target="_blank" rel="noopener">Strava ↗</a>':'');
+  return '<div class="pb-ride" data-ride-diag="1">'
+    +'<span class="diag-eyebrow">Ride Score</span>'
+    +'<h3 class="diag-title">Rapha Clubhouse → Namsan → TRVR Cafe</h3>'
+    +'<p class="diag-sub">'+RIDE.dist.toFixed(1)+' km · '+RIDE.gain+' m of climbing · '+RIDE.tracks.length+' songs, '+Math.round(tot/60)+' minutes</p>'
+    +'<div class="rd-head"><img class="rd-cover" src="'+RIDE.cover+'" alt="Rapha + TRVR — Namsan playlist cover" loading="lazy">'
+    +'<div class="rd-head-txt"><div class="rd-head-name">Rapha + TRVR — NAMSAN</div><div class="rd-head-meta">Playlist by JUNGSEUNGMIN</div></div>'
+    +'<div class="rd-links">'+links+'</div></div>'
+    +'<div class="rd-profile"><svg aria-label="Elevation profile of the route with each song placed along it" role="img"></svg><div class="rd-tip"><img alt=""><span></span></div></div>'
+    +'<div class="rd-cols">'+cols+'</div>'
+    +'<p class="rd-note">Tap a song for a 30-second preview. The full playlist is on Apple Music.</p>'
+    +'</div>';
+}
+function initRideDiagram(){
+  var wrap=document.querySelector('[data-ride-diag="1"]');
+  if(!wrap)return;
+  var svg=wrap.querySelector('.rd-profile svg'),prof=wrap.querySelector('.rd-profile'),tip=wrap.querySelector('.rd-tip');
+  var tr=rideTracks(),NS='http://www.w3.org/2000/svg',geo=null,active=-1,playing=-1;
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+  function elevAt(d){var E=RIDE.elev,f=d/RIDE.dist*(E.length-1),i=Math.max(0,Math.min(E.length-2,Math.floor(f)));return E[i]+(E[i+1]-E[i])*(f-i);}
+  function draw(){
+    var W=prof.clientWidth||800,mob=W<600,H=mob?230:270,top=mob?84:80,bot=H-(mob?44:46),maxE=290;
+    var X=function(d){return d/RIDE.dist*W;},Y=function(e){return bot-(e/maxE)*(bot-top);};
+    geo={X:X,Y:Y};
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var pts=RIDE.elev.map(function(e,i){return [i/(RIDE.elev.length-1)*W,Y(e)];});
+    var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+    svg.appendChild(el('path',{class:'rd-area',d:line+' L'+W+' '+bot+' L0 '+bot+' Z'}));
+    svg.appendChild(el('line',{class:'rd-base',x1:0,y1:bot,x2:W,y2:bot}));
+    RIDE.phases.forEach(function(p,k){
+      if(k)svg.appendChild(el('line',{class:'rd-div',x1:X(p.from),y1:12,x2:X(p.from),y2:bot}));
+      var t=el('text',{class:'rd-phase',x:X(p.from)+(k?8:0),y:10},p.n);svg.appendChild(t);
+    });
+    svg.appendChild(el('path',{class:'rd-line',d:line}));
+    RIDE.marks.forEach(function(m){
+      if(m.minor&&mob)return;
+      var x=X(m.d),anchor=m.a==='start'?'start':m.a==='end'?'end':'middle';
+      if(m.top){
+        var yt=Y(elevAt(m.d));
+        svg.appendChild(el('line',{class:'rd-tick',x1:x,y1:yt-6,x2:x,y2:yt-14}));
+        svg.appendChild(el('text',{class:'rd-mark rd-toplab',x:x,y:yt-20,'text-anchor':'middle'},m.n+' · '+RIDE.top+' m'));
+        return;
+      }
+      svg.appendChild(el('line',{class:'rd-tick',x1:x,y1:bot,x2:x,y2:bot+5}));
+      svg.appendChild(el('text',{class:'rd-mark'+(m.minor?' sub':''),x:x,y:bot+19,'text-anchor':anchor},m.n));
+      svg.appendChild(el('text',{class:'rd-mark sub',x:x,y:bot+33,'text-anchor':anchor},m.d.toFixed(1)+' km'));
+    });
+    tr.forEach(function(t){
+      var c=el('circle',{class:'rd-dot','data-ti':t.i,cx:X(t.dm),cy:Y(elevAt(t.dm)),r:mob?3:3.5});
+      c.addEventListener('mouseenter',function(){setActive(t.i);});
+      c.addEventListener('mouseleave',function(){setActive(-1);});
+      c.addEventListener('click',function(){toggle(t.i);});
+      svg.appendChild(c);
+    });
+    svg.appendChild(el('circle',{class:'rd-cursor',r:0,cx:0,cy:0}));
+    paint();
+  }
+  function paint(){
+    svg.querySelectorAll('.rd-dot').forEach(function(c){
+      var i=+c.getAttribute('data-ti');
+      c.classList.toggle('on',i===active);c.classList.toggle('playing',i===playing);
+      c.setAttribute('r',(i===active||i===playing)?5:(prof.clientWidth<600?3:3.5));
+    });
+    wrap.querySelectorAll('.rd-row').forEach(function(r){
+      var i=+r.getAttribute('data-ti');
+      r.classList.toggle('on',i===active);r.classList.toggle('playing',i===playing);
+      if(i!==playing)r.querySelector('.rd-prog').style.width='0';
+    });
+    var show=active>=0?active:playing;
+    if(show>=0&&geo){
+      var t=tr[show];
+      tip.querySelector('img').src=t.art(120);
+      tip.querySelector('span').textContent=t.t;
+      tip.style.left=Math.max(60,Math.min(prof.clientWidth-60,geo.X(t.dm)))+'px';
+      tip.style.top=(geo.Y(elevAt(t.dm))-12)+'px';
+      tip.classList.add('show');
+    } else tip.classList.remove('show');
+    var tl=svg.querySelector('.rd-toplab');if(tl)tl.style.opacity=show>=0?0:1;
+  }
+  function setActive(i){active=i;paint();}
+  // preview audio
+  var audio=window.__rideAudio||(window.__rideAudio=new Audio());
+  audio.pause();
+  var previews=null,loading=null;
+  function loadPreviews(){
+    if(previews)return Promise.resolve(previews);
+    if(loading)return loading;
+    loading=fetch('https://itunes.apple.com/lookup?country=kr&entity=song&id='+tr.map(function(t){return t.id;}).join(','))
+      .then(function(r){return r.json();})
+      .then(function(j){previews={};(j.results||[]).forEach(function(x){if(x.trackId&&x.previewUrl)previews[x.trackId]=x.previewUrl;});return previews;})
+      .catch(function(){previews={};return previews;});
+    return loading;
+  }
+  function songUrl(t){return 'https://music.apple.com/kr/song/'+t.id;}
+  function stop(){audio.pause();playing=-1;var cur=svg.querySelector('.rd-cursor');if(cur)cur.setAttribute('r',0);paint();}
+  function toggle(i){
+    if(playing===i){stop();return;}
+    var t=tr[i];
+    loadPreviews().then(function(p){
+      var url=p[t.id];
+      if(!url){window.open(songUrl(t),'_blank','noopener');return;}
+      audio.src=url;audio.currentTime=0;
+      var pr=audio.play();playing=i;paint();
+      if(pr&&pr.catch)pr.catch(function(){stop();});
+    });
+  }
+  audio.ontimeupdate=function(){
+    if(!wrap.isConnected){audio.pause();return;}
+    if(playing<0||!geo)return;
+    var t=tr[playing],f=audio.duration?audio.currentTime/audio.duration:0;
+    var row=wrap.querySelector('.rd-row[data-ti="'+playing+'"] .rd-prog');if(row)row.style.width=(f*100)+'%';
+    var d=t.d0+(t.d1-t.d0)*f,cur=svg.querySelector('.rd-cursor');
+    if(cur){cur.setAttribute('cx',geo.X(d));cur.setAttribute('cy',geo.Y(elevAt(d)));cur.setAttribute('r',2.5);}
+  };
+  audio.onended=function(){
+    if(!wrap.isConnected)return;
+    var n=playing+1;if(n<tr.length)toggle(n);else stop();
+  };
+  wrap.querySelectorAll('.rd-row').forEach(function(r){
+    var i=+r.getAttribute('data-ti');
+    r.addEventListener('mouseenter',function(){setActive(i);});
+    r.addEventListener('mouseleave',function(){setActive(-1);});
+    r.addEventListener('focus',function(){setActive(i);});
+    r.addEventListener('blur',function(){setActive(-1);});
+    r.addEventListener('click',function(){toggle(i);});
+  });
+  draw();
+  var rz;window.addEventListener('resize',function(){if(!wrap.isConnected)return;clearTimeout(rz);rz=setTimeout(draw,120);});
 }
 
 function initCakeDiagram(){
@@ -1965,6 +2206,10 @@ function buildProject(idx){
         out.push(buildCakeDiagram());
         i++; continue;
       }
+      if(bl.type==='diagram'&&bl.name==='ride'){
+        out.push(buildRideDiagram());
+        i++; continue;
+      }
       if(bl.type==='diagram'&&bl.name==='lisa'){
         out.push(buildLisaDiagram());
         i++; continue;
@@ -2053,6 +2298,7 @@ function buildProject(idx){
 
   // diagram init — innerHTML does not execute inline scripts, so call separately
   setTimeout(initCakeDiagram, 0);
+  setTimeout(initRideDiagram, 0);
   setTimeout(initLisaDiagram, 0);
   setTimeout(initIcebergDiagram, 0);
   setTimeout(loadStravaEmbeds, 0);
