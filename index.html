@@ -603,6 +603,15 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 .proj-img-caption-idx{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:#aaa;font-weight:500;flex-shrink:0;padding-top:.1rem}
 .proj-img-caption-txt{font-size:.82rem;line-height:1.65;color:#666;font-weight:400}
 
+/* embeds — 본문 글과 같은 단에 맞춘다 */
+.proj-embed{margin:2rem 0 3rem}
+.proj-embed iframe{display:block;width:100%;border:0;border-radius:10px;overflow:hidden;background:transparent}
+.proj-music iframe{max-width:660px}
+.proj-section-content .proj-embed{width:56%;margin-left:auto;margin-right:12vw}
+.proj-ov-inner .proj-embed{width:100%}
+.proj-strava .strava-embed-placeholder{min-height:120px}
+@media(max-width:768px){.proj-section-content .proj-embed{width:auto;margin:1.5rem 1.5rem 2rem}}
+
 /* video */
 .proj-video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:3rem 12vw}
 .proj-video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
@@ -918,6 +927,64 @@ html.hm-intro nav{opacity:0;pointer-events:none}
 
 /* divider */
 .pb-divider{height:4rem}
+
+/* ── RIDE score (Rapha x TRVR) ── */
+.pb-ride{--rd-h:'Helvetica Neue',Helvetica,Arial,sans-serif;padding:4rem 5vw;max-width:1200px;margin:0 auto;color:var(--black)}
+.rd-stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:1rem;padding-bottom:1.5rem;border-bottom:2px solid var(--black)}
+.rd-stat b{display:block;font-family:var(--rd-h);font-weight:700;font-size:clamp(2.25rem,5.2vw,4.5rem);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rd-stat span{display:block;font-family:var(--rd-h);font-size:.7rem;letter-spacing:.02em;margin-top:.45rem;color:var(--muted)}
+.rd-profile{position:relative;width:100%;margin:1.75rem 0 1.25rem}
+.rd-profile svg{display:block;width:100%;overflow:visible}
+.rd-line{fill:none;stroke:var(--black);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rd-seg{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;pointer-events:none}
+.rd-base{stroke:var(--black);stroke-width:1}
+.rd-div{stroke:var(--black);stroke-width:1;opacity:.25}
+.rd-phase{font-family:var(--rd-h);font-size:11px;font-weight:700;letter-spacing:.01em;fill:var(--black)}
+.rd-mark{font-family:var(--rd-h);font-size:11px;fill:var(--black)}
+.rd-mark.sub{fill:var(--muted);font-size:10px}
+.rd-song{cursor:pointer}
+.rd-stem{stroke:var(--black);stroke-width:1;opacity:.35;transition:opacity .15s,stroke .15s}
+.rd-sn{font-family:var(--rd-h);font-size:9px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.rd-song.on .rd-stem{stroke:var(--gold);opacity:1;stroke-width:1.5}
+.rd-song.on .rd-sn{fill:var(--black);font-weight:700}
+.rd-cursor{fill:var(--black);pointer-events:none}
+.rd-covers{display:grid;grid-template-columns:repeat(17,1fr);gap:2px;margin-bottom:2.5rem}
+.rd-cv{position:relative;display:block;padding:0;border:0;background:var(--surface);aspect-ratio:1;cursor:pointer;overflow:hidden;transition:opacity .2s}
+.rd-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.rd-cv em{position:absolute;left:0;top:0;font-style:normal;font-family:var(--rd-h);font-size:9px;font-weight:700;line-height:1;padding:3px 4px;background:var(--cream);color:var(--black)}
+.rd-cv:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rd-prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
+.rd-focus .rd-cv{opacity:.3}
+.rd-focus .rd-cv.on,.rd-cv.playing{opacity:1}
+.rd-list{columns:2;column-gap:4rem}
+.rd-grp{break-inside:avoid;margin-bottom:1.5rem}
+.rd-grp ol{list-style:none;margin:0;padding:0}
+.rd-ph{display:flex;justify-content:space-between;font-family:var(--rd-h);font-size:.7rem;font-weight:700;padding:0 0 .5rem;border-bottom:1px solid var(--black)}
+.rd-ph span+span{font-weight:400;color:var(--muted)}
+.rd-li{display:grid;grid-template-columns:2rem 1fr auto;gap:.5rem;align-items:baseline;width:100%;padding:.55rem 0;border:0;border-bottom:1px solid var(--surface);background:none;cursor:pointer;text-align:left;font-family:var(--rd-h);color:var(--black);transition:color .15s}
+.rd-li:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rd-n{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rd-tt{font-size:.85rem;font-weight:700;letter-spacing:-.01em;min-width:0}
+.rd-tt i{font-style:normal;font-weight:400;color:var(--muted);margin-left:.5rem}
+.rd-d{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rd-li.on .rd-tt,.rd-li.playing .rd-tt{color:var(--gold)}
+.rd-li.playing .rd-n:before{content:'▶ ';font-size:.55rem;color:var(--gold)}
+.rd-foot{display:flex;align-items:center;gap:.9rem;margin-top:2.5rem;padding-top:1rem;border-top:2px solid var(--black);font-family:var(--rd-h)}
+.rd-foot img{width:44px;height:44px;display:block;flex-shrink:0;background:var(--surface)}
+.rd-foot>span{flex:1;font-size:.8rem;font-weight:700;line-height:1.3}
+.rd-foot>span i{display:block;font-style:normal;font-weight:400;font-size:.7rem;color:var(--muted)}
+.rd-links{display:flex;gap:1.25rem;flex-shrink:0}
+.rd-links a{font-family:var(--rd-h);font-size:.75rem;font-weight:700;color:var(--black);text-decoration:none;transition:color .2s}
+.rd-links a:hover{color:var(--gold)}
+@media(max-width:768px){
+  .pb-ride{padding:3rem 1.5rem}
+  .rd-stats{grid-template-columns:repeat(2,1fr);row-gap:1.5rem}
+  .rd-covers{grid-template-columns:repeat(6,1fr)}
+  .rd-list{columns:1}
+  .rd-tt i{display:block;margin:.15rem 0 0}
+  .rd-foot{flex-wrap:wrap}
+  .rd-links{width:100%;padding-left:calc(44px + .9rem)}
+}
 
 /* ── CAKE diagram ── */
 .pb-diagram{padding:4rem 5vw;max-width:1200px;margin:0 auto}
@@ -1369,6 +1436,187 @@ function buildCakeDiagram(){
     +'<p class="pb-diag-hint">Hover any node to trace its connections</p></div>'
     +'<div class="pb-diag-mobile">'+mobileHTML+'</div>'
     +'</div>';
+}
+
+/* ══ RIDE SCORE — Rapha x TRVR ([diagram:ride]) ══ */
+var RIDE={
+  playlist:'https://music.apple.com/kr/playlist/rapha-trvr-namsan/pl.u-JPAZzeVsD42ZK44',
+  strava:'',
+  cover:'https://is1-ssl.mzstatic.com/image/thumb/SG-MQ-US-032-Image000001/v4/53/c1/d2/53c1d227-19a5-f4a1-1246-896736ad242d/image/200x200bb.jpg',
+  dist:10.37, gain:240, top:227,
+  elev:[24,24,24,24,24,24,24,23,22,18,15,11,9,7,6,6,8,10,13,16,19,21,23,23,24,25,25,25,27,30,33,36,39,40,43,46,49,51,56,59,62,66,70,71,72,80,85,91,97,105,107,110,112,114,119,124,128,133,141,145,148,154,160,164,168,172,177,181,189,198,206,211,216,219,221,223,225,227,227,227,227,218,208,197,187,176,169,163,156,146,136,132,127,123,123,123,122,122,122,122,122,124,125,126,128,129,123,116,110,104,97,94,90,84,78,71,69,67,71,72,74],
+  marks:[{d:0,n:'Rapha Clubhouse',a:'start'},{d:1.26,n:'Hannam Bridge',minor:1},{d:4.26,n:'National Theater'},{d:6.66,n:'Namsan 227 m',top:1},{d:10.37,n:'TRVR Cafe',a:'end'}],
+  phases:[{from:0,to:4.26,n:'Rollout'},{from:4.26,to:6.66,n:'Climb'},{from:6.66,to:10.37,n:'Descent'}],
+  art:'https://is1-ssl.mzstatic.com/image/thumb/',
+  tracks:[
+    [523223742,'Beijo (Interlude)','Earth, Wind & Fire',81,'Features115/v4/48/e7/e5/48e7e5be-c322-26ed-1b77-feb2f56eb06b/dj.hzoxakii.jpg'],
+    [276963928,"Mornin'",'Al Jarreau',258,'Music125/v4/a0/52/85/a05285ce-1573-91b6-bef6-353ce3d349f9/mzi.hhfrqile.jpg'],
+    [963282311,'Stay Awhile','She & Him',157,'Music124/v4/3a/b4/62/3ab46218-be3b-7d56-bf5c-3d9b33ccc162/886445068948.jpg'],
+    [1442259374,'More Than A Woman','Bee Gees',196,'Music113/v4/45/db/1d/45db1dac-fe00-3681-b216-266deea6e4cc/17UM1IM26789.rgb.jpg'],
+    [40457861,'Young Hearts Run Free','Candi Staton',248,'Music115/v4/85/af/a1/85afa1ed-84dc-203e-369a-bdbc41ffb039/s06.pebhqmpo.jpg'],
+    [1739663120,'Cosmic Love','Mayer Hawthorne',194,'Music221/v4/be/07/13/be07133e-56e9-1a1b-fb59-8176db94a441/4050538189681_ManAboutTownAlbumCover.jpg'],
+    [1440746675,"She's a Rainbow",'The Rolling Stones',253,'Music123/v4/7f/55/1e/7f551e5e-15ae-1b57-54f6-7c59c232a2fd/13ABKIM00071.rgb.jpg'],
+    [272802272,'Fancy Dancer','Lenny White & Twennynine',220,'Music/09/26/01/mzi.ymgtwolz.jpg'],
+    [321976298,"Breakin' Away",'Al Jarreau',254,'Music/96/c8/b7/mzi.jbeqnlza.jpg'],
+    [1110000301,"Never Gonna Stop Lovin' You",'Byrne & Barnes',217,'Music30/v4/af/a1/55/afa15517-6f4c-f8d7-dd74-4ceaf84ca4b5/3760179353617_cover.jpg'],
+    [272802273,'Love and Be Loved','Lenny White & Twennynine',219,'Music/09/26/01/mzi.ymgtwolz.jpg'],
+    [1443495046,'Angels With Dirty Faces','Peter Allen',228,'Music124/v4/5b/11/62/5b116217-124c-c70d-17cb-04c9675aae9c/00602547397102.rgb.jpg'],
+    [963282312,"This Girl's In Love With You",'She & Him',198,'Music124/v4/3a/b4/62/3ab46218-be3b-7d56-bf5c-3d9b33ccc162/886445068948.jpg'],
+    [278866130,'I Thought It Was You','Herbie Hancock',539,'Music3/v4/e7/41/4c/e7414ccb-3aae-322d-01a3-b58df43daea6/dj.cpycospf.jpg'],
+    [4393389,"Livin' for You",'Chris Christian',235,'Music/y2003/m12/d19/h15/s05.lpegyllk.jpg'],
+    [6827572165,"Moody's Mood For Love",'Quincy Jones, James Moody & more',258,'Music221/v4/2d/41/1c/2d411cc1-0799-44f0-062d-4a8c8fa80c90/00602498837917_Cover.jpg'],
+    [811916948,"Let's Reach Out",'Jaymes Felix',241,'Music4/v4/c4/e6/05/c4e6052b-52f4-bd06-1239-0bbccad2cf5b/888174540719.jpg']
+  ]
+};
+/* Songs are placed by riding time, not distance: speed drops on gradients,
+   so the climb carries more music per kilometre. */
+function rideTracks(){
+  var E=RIDE.elev,n=E.length-1,seg=RIDE.dist/n,t=[0];
+  for(var i=0;i<n;i++){
+    var g=(E[i+1]-E[i])/(seg*1000);
+    var v=g>0?Math.max(8,24/(1+g*100*0.22)):Math.min(34,24-g*100*1.5);
+    t.push(t[i]+seg/v);
+  }
+  var rideT=t[n];
+  function dAt(tm){
+    var k=0;while(k<n-1&&t[k+1]<tm)k++;
+    var f=(tm-t[k])/((t[k+1]-t[k])||1);return Math.max(0,Math.min(RIDE.dist,(k+f)*seg));
+  }
+  var tot=RIDE.tracks.reduce(function(s,x){return s+x[3];},0),acc=0;
+  return RIDE.tracks.map(function(x,i){
+    var a=acc;acc+=x[3];
+    var d0=dAt(a/tot*rideT),d1=dAt(acc/tot*rideT),dm=dAt((a+acc)/2/tot*rideT);
+    var ph=0;RIDE.phases.forEach(function(p,k){if(dm>=p.from)ph=k;});
+    return {i:i,id:x[0],t:x[1],a:x[2],s:x[3],art:function(px){return RIDE.art+x[4]+'/'+px+'x'+px+'bb.jpg';},d0:d0,d1:d1,dm:dm,ph:ph};
+  });
+}
+function rideFmt(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function rideNum(i){return ('0'+(i+1)).slice(-2);}
+function buildRideDiagram(){
+  var tr=rideTracks(),tot=RIDE.tracks.reduce(function(s,t){return s+t[3];},0);
+  var stats=[[RIDE.dist.toFixed(1),'km'],[RIDE.gain,'m climbed'],[RIDE.tracks.length,'songs'],[Math.round(tot/60),'minutes']].map(function(s){
+    return '<div class="rd-stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';
+  }).join('');
+  var covers=tr.map(function(t){
+    return '<button type="button" class="rd-cv" data-ti="'+t.i+'" aria-label="'+escAttr('Preview '+t.t+' by '+t.a)+'"><img src="'+t.art(160)+'" alt="" loading="lazy"><em>'+rideNum(t.i)+'</em><span class="rd-prog"></span></button>';
+  }).join('');
+  var list=RIDE.phases.map(function(p,k){
+    var rows=tr.filter(function(t){return t.ph===k;}).map(function(t){
+      return '<li><button type="button" class="rd-li" data-ti="'+t.i+'"><span class="rd-n">'+rideNum(t.i)+'</span><span class="rd-tt">'+escText(t.t)+'<i>'+escText(t.a)+'</i></span><span class="rd-d">'+rideFmt(t.s)+'</span></button></li>';
+    }).join('');
+    return '<div class="rd-grp"><div class="rd-ph"><span>'+('0'+(k+1))+' '+p.n+'</span><span>'+p.from.toFixed(1)+'–'+p.to.toFixed(1)+' km</span></div><ol>'+rows+'</ol></div>';
+  }).join('');
+  var links='<a href="'+RIDE.playlist+'" target="_blank" rel="noopener">Apple Music ↗</a>'+(RIDE.strava?'<a href="'+RIDE.strava+'" target="_blank" rel="noopener">Strava ↗</a>':'');
+  return '<div class="pb-ride" data-ride-diag="1">'
+    +'<div class="rd-stats">'+stats+'</div>'
+    +'<div class="rd-profile"><svg aria-label="Elevation profile of the route, with a line where each song begins" role="img"></svg></div>'
+    +'<div class="rd-covers">'+covers+'</div>'
+    +'<div class="rd-list">'+list+'</div>'
+    +'<div class="rd-foot"><img src="'+RIDE.cover+'" alt="" loading="lazy"><span>Rapha + TRVR — NAMSAN<i>Playlist by JUNGSEUNGMIN · tap a cover for a 30-second preview</i></span><div class="rd-links">'+links+'</div></div>'
+    +'</div>';
+}
+function initRideDiagram(){
+  var wrap=document.querySelector('[data-ride-diag="1"]');
+  if(!wrap)return;
+  var svg=wrap.querySelector('.rd-profile svg'),prof=wrap.querySelector('.rd-profile');
+  var tr=rideTracks(),NS='http://www.w3.org/2000/svg',geo=null,active=-1,playing=-1;
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+  function elevAt(d){var E=RIDE.elev,f=d/RIDE.dist*(E.length-1),i=Math.max(0,Math.min(E.length-2,Math.floor(f)));return E[i]+(E[i+1]-E[i])*(f-i);}
+  function draw(){
+    var W=prof.clientWidth||800,mob=W<600,H=mob?210:280,top=mob?44:52,bot=H-(mob?40:44),maxE=240;
+    var X=function(d){return d/RIDE.dist*W;},Y=function(e){return bot-(e/maxE)*(bot-top);};
+    geo={X:X,Y:Y};
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    RIDE.phases.forEach(function(p,k){
+      if(k)svg.appendChild(el('line',{class:'rd-div',x1:X(p.from),y1:0,x2:X(p.from),y2:bot}));
+      svg.appendChild(el('text',{class:'rd-phase',x:X(p.from)+(k?8:0),y:11},('0'+(k+1))+' '+p.n));
+    });
+    tr.forEach(function(t){
+      var x=X(t.d0),y=Y(elevAt(t.d0));
+      var g=el('g',{class:'rd-song','data-ti':t.i});
+      g.appendChild(el('rect',{x:x,y:top-12,width:Math.max(6,X(t.d1)-x),height:bot-top+12,fill:'transparent'}));
+      g.appendChild(el('line',{class:'rd-stem',x1:x,y1:bot,x2:x,y2:y}));
+      if(!mob)g.appendChild(el('text',{class:'rd-sn',x:x+3,y:bot-5},rideNum(t.i)));
+      g.addEventListener('mouseenter',function(){setActive(t.i);});
+      g.addEventListener('mouseleave',function(){setActive(-1);});
+      g.addEventListener('click',function(){toggle(t.i);});
+      svg.appendChild(g);
+    });
+    var pts=RIDE.elev.map(function(e,i){return [i/(RIDE.elev.length-1)*W,Y(e)];});
+    svg.appendChild(el('path',{class:'rd-line',d:pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ')}));
+    svg.appendChild(el('path',{class:'rd-seg',d:''}));
+    svg.appendChild(el('line',{class:'rd-base',x1:0,y1:bot,x2:W,y2:bot}));
+    RIDE.marks.forEach(function(m){
+      if(m.minor&&mob)return;
+      var x=X(m.d),anchor=m.a==='start'?'start':m.a==='end'?'end':'middle';
+      if(m.top){var yt=Y(elevAt(m.d));svg.appendChild(el('text',{class:'rd-mark',x:x,y:yt-12,'text-anchor':'middle'},m.n));return;}
+      svg.appendChild(el('text',{class:'rd-mark'+(m.minor?' sub':''),x:x,y:bot+16,'text-anchor':anchor},m.n));
+      svg.appendChild(el('text',{class:'rd-mark sub',x:x,y:bot+30,'text-anchor':anchor},m.d.toFixed(1)+' km'));
+    });
+    svg.appendChild(el('circle',{class:'rd-cursor',r:0,cx:0,cy:0}));
+    paint();
+  }
+  function segPath(t){
+    var a=t.d0,b=t.d1,s=[],k=24;
+    for(var j=0;j<=k;j++){var d=a+(b-a)*j/k;s.push((j?'L':'M')+geo.X(d).toFixed(1)+' '+geo.Y(elevAt(d)).toFixed(1));}
+    return s.join(' ');
+  }
+  function paint(){
+    var show=active>=0?active:playing;
+    wrap.classList.toggle('rd-focus',show>=0);
+    svg.querySelectorAll('.rd-song').forEach(function(g){g.classList.toggle('on',+g.getAttribute('data-ti')===show);});
+    wrap.querySelectorAll('.rd-cv,.rd-li').forEach(function(b){
+      var i=+b.getAttribute('data-ti');
+      b.classList.toggle('on',i===show);b.classList.toggle('playing',i===playing);
+    });
+    wrap.querySelectorAll('.rd-cv').forEach(function(b){if(+b.getAttribute('data-ti')!==playing)b.querySelector('.rd-prog').style.width='0';});
+    var sp=svg.querySelector('.rd-seg');if(sp&&geo)sp.setAttribute('d',show>=0?segPath(tr[show]):'');
+  }
+  function setActive(i){active=i;paint();}
+  var audio=window.__rideAudio||(window.__rideAudio=new Audio());
+  audio.pause();
+  var previews=null,loading=null;
+  function loadPreviews(){
+    if(previews)return Promise.resolve(previews);
+    if(loading)return loading;
+    loading=fetch('https://itunes.apple.com/lookup?country=kr&entity=song&id='+tr.map(function(t){return t.id;}).join(','))
+      .then(function(r){return r.json();})
+      .then(function(j){previews={};(j.results||[]).forEach(function(x){if(x.trackId&&x.previewUrl)previews[x.trackId]=x.previewUrl;});return previews;})
+      .catch(function(){previews={};return previews;});
+    return loading;
+  }
+  function stop(){audio.pause();playing=-1;var c=svg.querySelector('.rd-cursor');if(c)c.setAttribute('r',0);paint();}
+  function toggle(i){
+    if(playing===i){stop();return;}
+    var t=tr[i];
+    loadPreviews().then(function(p){
+      var url=p[t.id];
+      if(!url){window.open('https://music.apple.com/kr/song/'+t.id,'_blank','noopener');return;}
+      audio.src=url;audio.currentTime=0;
+      var pr=audio.play();playing=i;paint();
+      if(pr&&pr.catch)pr.catch(function(){stop();});
+    });
+  }
+  audio.ontimeupdate=function(){
+    if(!wrap.isConnected){audio.pause();return;}
+    if(playing<0||!geo)return;
+    var t=tr[playing],f=audio.duration?audio.currentTime/audio.duration:0;
+    var b=wrap.querySelector('.rd-cv[data-ti="'+playing+'"] .rd-prog');if(b)b.style.width=(f*100)+'%';
+    var d=t.d0+(t.d1-t.d0)*f,c=svg.querySelector('.rd-cursor');
+    if(c){c.setAttribute('cx',geo.X(d));c.setAttribute('cy',geo.Y(elevAt(d)));c.setAttribute('r',3);}
+  };
+  audio.onended=function(){if(!wrap.isConnected)return;var n=playing+1;if(n<tr.length)toggle(n);else stop();};
+  wrap.querySelectorAll('.rd-cv,.rd-li').forEach(function(b){
+    var i=+b.getAttribute('data-ti');
+    b.addEventListener('mouseenter',function(){setActive(i);});
+    b.addEventListener('mouseleave',function(){setActive(-1);});
+    b.addEventListener('focus',function(){setActive(i);});
+    b.addEventListener('blur',function(){setActive(-1);});
+    b.addEventListener('click',function(){toggle(i);});
+  });
+  draw();
+  var rz;window.addEventListener('resize',function(){if(!wrap.isConnected)return;clearTimeout(rz);rz=setTimeout(draw,120);});
 }
 
 function initCakeDiagram(){
@@ -1829,6 +2077,18 @@ function makeWorkCard(p,i){
   return card;
 }
 
+/* ══ EMBEDS (Apple Music · Spotify · Strava) ══ */
+const escText=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const escAttr=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Strava의 embed.js는 실행될 때 페이지의 자리표시자를 찾아 지도로 바꾼다. 프로젝트를 열 때마다 새로 실행한다 */
+function loadStravaEmbeds(){
+  if(!document.querySelector('.strava-embed-placeholder')) return;
+  const old=document.getElementById('strava-embed-js'); if(old) old.remove();
+  const sc=document.createElement('script');
+  sc.id='strava-embed-js'; sc.src='https://strava-embeds.com/embed.js'; sc.async=true;
+  document.body.appendChild(sc);
+}
+
 /* ══ PROJECT DETAIL ══ */
 let projScrollHandler=null;
 
@@ -1944,6 +2204,10 @@ function buildProject(idx){
         out.push(buildCakeDiagram());
         i++; continue;
       }
+      if(bl.type==='diagram'&&bl.name==='ride'){
+        out.push(buildRideDiagram());
+        i++; continue;
+      }
       if(bl.type==='diagram'&&bl.name==='lisa'){
         out.push(buildLisaDiagram());
         i++; continue;
@@ -1954,6 +2218,18 @@ function buildProject(idx){
       }
       if(bl.type==='diagram'&&bl.name==='palette'){
         out.push(buildPaletteDiagram());
+        i++; continue;
+      }
+      if(bl.type==='music'&&/^https:\/\/(embed\.music\.apple\.com|open\.spotify\.com)\//.test(bl.src||'')){
+        const h=Math.max(120,Math.min(600,+bl.height||450));
+        const allow=bl.provider==='spotify'?'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture':'autoplay *; encrypted-media *;';
+        const sb=bl.provider==='apple'?' sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"':'';
+        out.push(`<figure class="proj-embed proj-music"><iframe src="${escAttr(bl.src)}" height="${h}" allow="${allow}"${sb} loading="lazy" title="${bl.provider==='spotify'?'Spotify':'Apple Music'} player"></iframe>${bl.caption?`<figcaption class="proj-img-subcap">${escText(bl.caption)}</figcaption>`:''}</figure>`);
+        i++; continue;
+      }
+      if(bl.type==='strava'&&/^\d+$/.test(bl.id||'')){
+        const kind=bl.kind==='route'?'route':'activity';
+        out.push(`<figure class="proj-embed proj-strava"><div class="strava-embed-placeholder" data-embed-type="${kind}" data-embed-id="${bl.id}" data-style="standard" data-from-embed="false"></div>${bl.caption?`<figcaption class="proj-img-subcap">${escText(bl.caption)}</figcaption>`:''}</figure>`);
         i++; continue;
       }
       if(bl.type==='video'){
@@ -2020,8 +2296,10 @@ function buildProject(idx){
 
   // diagram init — innerHTML does not execute inline scripts, so call separately
   setTimeout(initCakeDiagram, 0);
+  setTimeout(initRideDiagram, 0);
   setTimeout(initLisaDiagram, 0);
   setTimeout(initIcebergDiagram, 0);
+  setTimeout(loadStravaEmbeds, 0);
 
   // back btn color — 히어로 이미지 있으면 흰색, 없으면 어두운 색으로 시작
   if(projScrollHandler) window.removeEventListener('scroll',projScrollHandler);
