@@ -1548,7 +1548,7 @@ function initRideDiagram(){
     svg.appendChild(el('path',{class:'rd-seg',d:''}));
     svg.appendChild(el('line',{class:'rd-base',x1:0,y1:bot,x2:W,y2:bot}));
     RIDE.marks.forEach(function(m){
-      if(m.minor&&mob)return;
+      if(m.minor&&W<1150)return;
       var x=X(m.d),anchor=m.a==='start'?'start':m.a==='end'?'end':'middle';
       if(m.top){var yt=Y(elevAt(m.d));svg.appendChild(el('text',{class:'rd-mark',x:x,y:yt-12,'text-anchor':'middle'},m.n));return;}
       svg.appendChild(el('text',{class:'rd-mark'+(m.minor?' sub':''),x:x,y:bot+16,'text-anchor':anchor},m.n));
